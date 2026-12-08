@@ -127461,7 +127461,7 @@ function MMLProg({ box }) {
   const bar = H.useRef(null);
   H.useEffect(() => {
     const el = box.current; if (!el) return;
-    const f = () => { const mx = el.scrollHeight - el.clientHeight; bar.current && (bar.current.style.width = (mx > 4 ? Math.min(1, el.scrollTop / mx) * 100 : 0) + "%"); };
+    const f = () => { const mx = el.scrollHeight - el.clientHeight, fr = mx > 4 ? Math.min(1, el.scrollTop / mx) : 0; bar.current && (bar.current.style.width = fr * 100 + "%"); try { el.style.setProperty("--pch", MaoMat_progTint(Math.max(0.02, fr), 0.62)); } catch (e) {} };
     el.addEventListener("scroll", f, { passive: !0 }); window.addEventListener("resize", f); f();
     return () => { el.removeEventListener("scroll", f); window.removeEventListener("resize", f); };
   }, []);
@@ -127519,18 +127519,21 @@ function MaoMat_Ink({ box, dark }) {
   const [color, setColor] = H.useState(tone);
   H.useEffect(() => { setColor(tone()); }, [dark]);
   const ctx = () => cv.current && cv.current.getContext("2d");
-  const paint = (pts) => {
+  const paint = (pts, from, fin) => {
     const cx = ctx();
     if (!cx) return;
     /* гладкие сглаженные отрезки вместо штампа кружками — без пиксельных краёв */
     cx.strokeStyle = color; cx.lineCap = "round"; cx.lineJoin = "round";
-    for (let i = 1; i < pts.length; i++) {
-      const a = pts[i - 1], b = pts[i];
-      cx.lineWidth = a.r + b.r;
-      cx.beginPath(); cx.moveTo(a.x, a.y); cx.lineTo(b.x, b.y); cx.stroke();
+    /* плавные кривые через середины точек — без «ступенек» */
+    for (let i = Math.max(1, from || 1); i < pts.length; i++) {
+      const p0 = pts[i - 2] || pts[i - 1], p1 = pts[i - 1], p2 = pts[i];
+      const m1x = (p0.x + p1.x) / 2, m1y = (p0.y + p1.y) / 2, m2x = (p1.x + p2.x) / 2, m2y = (p1.y + p2.y) / 2;
+      cx.lineWidth = p1.r + p2.r;
+      cx.beginPath(); cx.moveTo(i === 1 ? p1.x : m1x, i === 1 ? p1.y : m1y); cx.quadraticCurveTo(p1.x, p1.y, m2x, m2y); cx.stroke();
+      if (i === pts.length - 1 && fin) { cx.beginPath(); cx.moveTo(m2x, m2y); cx.lineTo(p2.x, p2.y); cx.stroke(); }
     }
   };
-  const redraw = () => { const cx = ctx(); if (!cx) return; cx.clearRect(0, 0, innerWidth, innerHeight); strokes.current.forEach(paint); };
+  const redraw = () => { const cx = ctx(); if (!cx) return; cx.clearRect(0, 0, innerWidth, innerHeight); strokes.current.forEach((st) => paint(st, 1, !0)); };
   const size = () => {
     const el = cv.current, dpr = window.devicePixelRatio || 1;
     if (!el) return;
@@ -127558,11 +127561,12 @@ function MaoMat_Ink({ box, dark }) {
     const a = p[p.length - 1], d = Math.hypot(e.clientX - a.x, e.clientY - a.y);
     if (d < 1.2) return;
     const v = d / Math.max(1, e.timeStamp - a.t);
+    /* сглаживание сильнее, меньше дрожи */
     const pr = e.pointerType === "pen" && e.pressure ? 0.5 + e.pressure : 1;
     const target = Math.max(1.2, Math.min(3.6, 3.6 - v * 1.4)) * pr;
-    const pt = { x: (a.x + e.clientX * 3) / 4, y: (a.y + e.clientY * 3) / 4, r: a.r + (target - a.r) * 0.3, t: e.timeStamp };
+    const pt = { x: a.x * 0.45 + e.clientX * 0.55, y: a.y * 0.45 + e.clientY * 0.55, r: a.r + (target - a.r) * 0.25, t: e.timeStamp };
     p.push(pt);
-    paint([a, pt]);
+    paint(p, p.length - 1);
   };
   const up = (e) => {
     const p = cur.current;
@@ -135291,6 +135295,7 @@ html body .mm-show .mm-sh-line.now.on,html body .mm-show .mm-sh-line.past.on{bac
 html body .mm-show .mm-bub.mm-bub-on{box-shadow:inset 0 0 0 2px var(--pch)!important}
 html body .mm-show .mm-sh-rrow.on,html body .mm-show .mm-sh-word.on{background:var(--pcs)!important}
 </style>
+<style id="mm-lesson-pc">/* учебник: подсветка слова — цветом полоски прокрутки в этом месте урока */html body .mm-layer:not(.mm-show) .mm-tk:hover,html body .mm-layer:not(.mm-show) .mm-w:hover{background:var(--pch,var(--hv,#F1F3F5))!important}</style>
 <style id="mob-ui">
 /* Мобильный Maomao Class — мокап mob3: белый фон, крупный заголовок, строки, статус точкой и словом */
 html,body{background:#FFFFFF!important}
