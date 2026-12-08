@@ -132173,12 +132173,19 @@ function MXShelf({ student }) {
       : [H.createElement("div", { key: "l1", className: "shlbl" }, "Учебники"), H.createElement("div", { key: "s1", className: "shelf" }, books.map((b) => tile("b", b))),
          H.createElement("div", { key: "l2", className: "shlbl" }, "Тетради"), H.createElement("div", { key: "s2", className: "shelf" }, books.map((b) => tile("w", b)))]);
 }
+/* текущий урок ученика по книге: последняя отметка в расписании, иначе последний открытый */
+function MXcurLesson(n, book) {
+  if (!n.child) return 0;
+  const lp = MaoMat_lastPos(n.lessons, n.child.id, book);
+  return lp ? lp.pos.num : MaoMat_reach(n.lessons, n.child.id, book, n.child);
+}
 function MXShelfBook({ tb, isS, n, nav, onBack }) {
   const u = MaoMat_UNITS[tb.id], reach = isS ? MaoMat_reach(n.lessons, n.child.id, tb.id, n.child) : 1e9;
+  const curN = isS ? MXcurLesson(n, tb.id) : 0;
   let k = 0; const nums = (tb.lessons || []).map((l) => /^Повторение/.test(l[1] || "") ? 0 : ++k);
   return H.createElement("div", { className: "matbg" }, H.createElement("div", { className: "lhead" }, H.createElement("button", { className: "iconbtn wh", "aria-label": "Назад", onClick: onBack }, H.createElement(MX.Ic, { k: "back" })), H.createElement("img", { src: MaoMat_COVERS[tb.id], alt: "", className: "bcov" }), H.createElement("h1", null, MXname("b", tb).replace("Maomao Chinese ", ""))),
     H.createElement("div", { className: "lessons" }, nums.map((num, i) => { const l = tb.lessons[i], L = MaoMat_READY[tb.id + ":" + (i + 1)], rev = !num || u && u.review && u.review(i + 1), ok = !!L && i + 1 <= reach;
-      return H.createElement("button", { key: i, className: "les" + (ok ? "" : " shut") + (rev ? " rvc" : ""), disabled: !ok, onClick: () => ok && MaoMat_openLesson(nav, L, isS) }, rev ? H.createElement("span", { className: "rvt" }, H.createElement("b", null, "Повторение"), H.createElement("small", null, String(l[1] || "").replace(/^Повторение\s*·\s*/, ""))) : (l[1] || l[0]), H.createElement("span", { className: "nb" + (rev ? " rv" : "") }, rev ? "复" : num)); })));
+      return H.createElement("button", { key: i, className: "les" + (ok ? "" : " shut") + (rev ? " rvc" : "") + (curN === i + 1 ? " cur" : ""), disabled: !ok, onClick: () => ok && MaoMat_openLesson(nav, L, isS) }, rev ? H.createElement("span", { className: "rvt" }, H.createElement("b", null, "Повторение"), H.createElement("small", null, String(l[1] || "").replace(/^Повторение\s*·\s*/, ""))) : (l[1] || l[0]), H.createElement("span", { className: "nb" + (rev ? " rv" : "") }, rev ? "复" : num)); })));
 }
 /* урок и тетрадь открываются во весь экран браузера (как F11); при выходе из урока — обратно */
 function MXfs() { try { MaoMat_isWide() && document.documentElement.requestFullscreen && !document.fullscreenElement && document.documentElement.requestFullscreen().catch(() => {}); } catch {} }
@@ -132545,16 +132552,27 @@ function MBSToday({ onAvatar, openChat }) {
   const today = next && next.date === t;
   const dayW = next ? (today ? "Сегодня" : next.date === st(t, 1) ? "Завтра" : MX.WDL[MX.wd(next.date)] + ", " + MX.dl(next.date)) : "";
   const live = next && MX.state(next) === "live";
+  const waits = MXFwaits(n), sum = waits.reduce((a, l) => a + wE(n.child, l), 0);
+  const wbD = MXFwb(n), wbCur = MXWBcur(n), wbNow = wbCur && !(wbD.data || []).some((x) => x.key === wbCur.key && x.studentId === n.child.id) ? wbCur : null;
+  const openWB = () => nav.push({ render: () => H.createElement(MXWBLesson, { L: wbNow.L, d: wbNow.d, onBack: () => nav.pop(), onSubmit: (res) => MXWBsubmit(n, wbNow.L, res) }) });
+  const tb = ["mm_hy2", "mm_hy1"].find((id) => (n.child.books || []).includes(id) && MXcurLesson(n, id));
+  const cn = tb ? MXcurLesson(n, tb) : 0, cL = tb ? MaoMat_lessonName(MaoMat_tb(tb), cn) : null, cR = tb ? MaoMat_READY[tb + ":" + cn] : null;
+  const alerts = [
+    wbNow ? H.createElement("button", { key: "hw", className: "mb-al yel", onClick: openWB }, H.createElement("i", null, "!"), H.createElement("span", null, "Домашнее задание"), H.createElement("b", null, "Тетрадь · урок " + wbNow.L.num)) : null,
+    sum ? H.createElement("button", { key: "pay", className: "mb-al peach", onClick: () => nav.setTab("pay") }, H.createElement("i", null, "₽"), H.createElement("span", null, "К оплате"), H.createElement("b", null, MX.rub(sum))) : null].filter(Boolean);
   return H.createElement(H.Fragment, null,
     H.createElement(MBHead, null),
     H.createElement(MBTitle, { t: first ? "Привет, " + first + "!" : "Сегодня", sub: MX.WDL[MX.wd(t)] + ", " + d.getDate() + " " + MX.MON[d.getMonth()], right: H.createElement("button", { className: "mb-rb", "aria-label": "Профиль", onClick: onAvatar }, n.child && n.child.photo ? H.createElement("img", { src: n.child.photo, alt: "" }) : H.createElement("span", { dangerouslySetInnerHTML: { __html: MB_PERSON } })) }),
     next ? H.createElement("button", { className: "mb-wid" + (today ? " today" : ""), onClick: () => nav.push({ render: () => H.createElement(MXFLesson, { o: next }) }) },
         H.createElement("span", { className: "lb" }, live ? "Урок идёт сейчас" : today ? "Сегодня урок" : "Следующий урок · " + dayW),
         H.createElement("b", null, next.time, "–", zi(next.time, next.duration || 45)),
-        H.createElement("span", { className: "tp" }, MBlessonTitle(next)),
         H.createElement("span", { className: "who" }, tname + " · " + MBmin(next)),
         next.meetUrl ? H.createElement("a", { className: "mb-bk", href: next.meetUrl, target: "_blank", rel: "noopener", onClick: (e) => e.stopPropagation() }, "Открыть VooV") : null)
-      : H.createElement("div", { className: "mb-wid none" }, H.createElement("span", { className: "lb" }, "Уроков пока нет"), H.createElement("b", { className: "sm" }, "Отдыхаем"), H.createElement("span", { className: "who" }, "Преподаватель добавит урок в расписание")));
+      : H.createElement("div", { className: "mb-wid none" }, H.createElement("span", { className: "lb" }, "Уроков пока нет"), H.createElement("b", { className: "sm" }, "Отдыхаем"), H.createElement("span", { className: "who" }, "Преподаватель добавит урок в расписание")),
+    alerts.length ? H.createElement("div", { className: "mb-als" + (alerts.length === 1 ? " one" : "") }, alerts) : null,
+    tb ? H.createElement("button", { className: "mb-cur", onClick: () => cR ? MaoMat_openLesson(nav, cR, !0) : nav.setTab("materials") },
+      H.createElement("span", { className: "tx" }, H.createElement("span", { className: "lb" }, "Текущий урок"), H.createElement("b", null, cL.label === "Повторение" ? "Повторение" : cL.label), H.createElement("small", null, MaoMat_tb(tb).title + (cL.ru ? " · " + cL.ru : ""))),
+      H.createElement("span", { className: "go" }, "Открыть")) : null);
 }
 function MBSSchedule() {
   const n = bs(), nav = vn(), t = yt();
@@ -134143,7 +134161,7 @@ div:has(>.mm-txk) .mm-txk{line-height:1}
 .theme-dark .mmx .mxls-card .btn.wh{background:#FFFFFF;color:#2A2A2A}
 .theme-dark .mmx .oldview:has(.mxls){color:#F5F5F5;--ink:#F5F5F5}.theme-dark .mmx .mxls-head h1{color:#F5F5F5}
 .theme-dark .mmx .mxls-card .btn.dark{background:#2A2A2A;color:#FFFFFF}.theme-dark .mmx .mxls .btn.red{color:#AF5767}
-</style><script>(function(){var B="b1796737874";try{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(v&&v!==B&&sessionStorage.getItem("mmxv")!==v){sessionStorage.setItem("mmxv",v);location.reload()}})}catch(e){}})()</script><style id="mmx-1203">
+</style><script>(function(){var B="b1796738395";try{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(v&&v!==B&&sessionStorage.getItem("mmxv")!==v){sessionStorage.setItem("mmxv",v);location.reload()}})}catch(e){}})()</script><style id="mmx-1203">
 @media (min-width:0px){
 .mm-dlg{background:linear-gradient(165deg,#C8C8C8 0%,#DDDDDD 45%,#F1F3F5 100%)!important;border:0!important;border-radius:28px!important;box-shadow:0 30px 80px -30px rgba(26,26,26,.4)!important;max-width:460px!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .mm-dlg .mm-shd{padding:24px 24px 4px!important}
@@ -135633,6 +135651,29 @@ html:not(.zz):not(.zq):not(.zy):not(.zx):not(.zw) body .mxm .matbg .les.done .wb
 html:not(.zz):not(.zq):not(.zy):not(.zx):not(.zw) body .mxm .matbg .les.now{background:#FFF1C2!important}
 html:not(.zz):not(.zq):not(.zy):not(.zx):not(.zw) body .mxm .matbg .les.now .wbres{color:#7A5A00!important}
 </style>
+<style id="mob-ui10">
+/* главная: окошки-уведомления и текущий урок */
+.mb-als{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 20px 0}
+.mb-als.one{grid-template-columns:1fr}
+.mb-al{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:104px;padding:16px 18px;border:0;border-radius:24px;font:inherit;text-align:left;color:#111}
+.mb-al i{position:absolute;top:14px;right:14px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:14px;font-weight:700;color:#FFFFFF}
+.mb-al span{font-size:13.5px;font-weight:500;padding-right:30px}
+.mb-al b{font-size:19px;font-weight:700;letter-spacing:-.015em;margin-top:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.mb-al.yel{background:#FFF1C2}.mb-al.yel span{color:#7A5A00}.mb-al.yel i{background:#E0A800}
+.mb-al.peach{background:#FCE8D3}.mb-al.peach span{color:#7A4716}.mb-al.peach i{background:#D9822B}
+.mb-cur{display:flex;align-items:center;gap:14px;margin:10px 20px 0;width:calc(100% - 40px);padding:18px 18px 18px 20px;border:0;border-radius:24px;background:#DFEEFC;font:inherit;text-align:left;color:#111}
+.mb-cur .tx{flex:1;min-width:0;display:flex;flex-direction:column}
+.mb-cur .lb{font-size:13.5px;font-weight:500;color:#1F4E78;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mb-cur b{font-size:20px;font-weight:700;margin-top:3px}
+.mb-cur small{font-size:14px;color:#1F4E78;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mb-cur .go{flex:none;height:38px;padding:0 16px;border-radius:19px;background:#FFFFFF;color:#1F4E78;font-size:14px;font-weight:600;display:grid;place-items:center}
+/* учебник: текущий урок подсвечен */
+html:not(.zz):not(.zq):not(.zy):not(.zx):not(.zw) body .mxm .matbg .les.cur{background:#DFEEFC!important;box-shadow:inset 0 0 0 1.5px #7FB6E8!important}
+/* чат: имя и «Преподаватель» ближе друг к другу */
+html body .mxm .mxf-chathd .nm{gap:0!important;line-height:1.2!important}
+html body .mxm .mxf-chathd .nm b{line-height:1.2!important}
+html body .mxm .mxf-chathd .nm small{margin-top:1px!important;line-height:1.2!important}
+</style>
 </head>
 <style>@media (max-width:639px){.mm-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;padding:3px;border-radius:20px}.mm-tabp{justify-content:center;padding:0 6px;font-size:13.5px;height:36px;border-radius:17px}.mm-hdr .mm-brand span{display:none}.mm-hdr .mm-brand img{width:30px;height:30px}.mm-im:has(>.mm-oneoff){display:flex;justify-content:center}}.mm-hdr-sp{width:40px;height:40px;flex:none}.mm-tsgw{display:grid;grid-template-columns:1fr 1fr;gap:2px;padding:3px;margin-bottom:14px;border-radius:18px;background:#F5F5F5}.mm-tsg{height:40px;border-radius:15px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;color:rgba(26,26,26,.55)}.mm-tsg.on{background:#FFFFFF;color:#2A2A2A;font-weight:600}</style>
 <style id="mm-fix-0812">
@@ -135677,6 +135718,14 @@ html body .mxwa-bk .lb{display:flex;align-items:center;padding:0 10px 0 12px;fon
 html body .mxwa-bk button{flex:1;min-width:0}
 html body .mxwa-bk button:disabled{color:rgba(26,26,26,.25);cursor:default}
 html body .mxwa-r.in .n{background:#DDF3E7;color:#1E5A3D}
+
+html body .wb .wbscore.ok{background:#DDF3E7!important;box-shadow:inset 0 0 0 1.5px #3E9A6B!important}
+html body .wb .wbscore.ok b,html body .wb .wbscore.ok small{color:#1E5A3D!important}
+html body .wb .wbscore.no{background:#FBE3E6!important;box-shadow:inset 0 0 0 1.5px #C9566D!important}
+html body .wb .wbscore.no b,html body .wb .wbscore.no small{color:#8F2F40!important}
+html body .wb .wbsay{color:#111!important;opacity:1!important}
+html body .wb .wbsay .hit{color:#23874F!important}
+html body .wb .wbsay .miss{color:#C8364F!important}
 html body .mm-popt:disabled{opacity:.45;cursor:default;background:transparent!important}
 html body .mxwa-off{align-self:center;font-size:14px;font-weight:500;color:#AF5767;padding:4px 10px}
 html body .mmx .mxmat .mxupb{height:34px;min-width:84px;padding:0 16px;border-radius:999px;background:#FFFFFF;font-size:13.5px;font-weight:500;color:#2A2A2A;border:1px solid #E6E6E6}

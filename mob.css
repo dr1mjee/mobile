@@ -205,3 +205,26 @@ html:not(.zz):not(.zq):not(.zy):not(.zx):not(.zw) body .mxm .matbg .les.done .wb
 html:not(.zz):not(.zq):not(.zy):not(.zx):not(.zw) body .mxm .matbg .les.now{background:#FFF1C2!important}
 html:not(.zz):not(.zq):not(.zy):not(.zx):not(.zw) body .mxm .matbg .les.now .wbres{color:#7A5A00!important}
 </style>
+<style id="mob-ui10">
+/* главная: окошки-уведомления и текущий урок */
+.mb-als{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 20px 0}
+.mb-als.one{grid-template-columns:1fr}
+.mb-al{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:104px;padding:16px 18px;border:0;border-radius:24px;font:inherit;text-align:left;color:#111}
+.mb-al i{position:absolute;top:14px;right:14px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:14px;font-weight:700;color:#FFFFFF}
+.mb-al span{font-size:13.5px;font-weight:500;padding-right:30px}
+.mb-al b{font-size:19px;font-weight:700;letter-spacing:-.015em;margin-top:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.mb-al.yel{background:#FFF1C2}.mb-al.yel span{color:#7A5A00}.mb-al.yel i{background:#E0A800}
+.mb-al.peach{background:#FCE8D3}.mb-al.peach span{color:#7A4716}.mb-al.peach i{background:#D9822B}
+.mb-cur{display:flex;align-items:center;gap:14px;margin:10px 20px 0;width:calc(100% - 40px);padding:18px 18px 18px 20px;border:0;border-radius:24px;background:#DFEEFC;font:inherit;text-align:left;color:#111}
+.mb-cur .tx{flex:1;min-width:0;display:flex;flex-direction:column}
+.mb-cur .lb{font-size:13.5px;font-weight:500;color:#1F4E78;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mb-cur b{font-size:20px;font-weight:700;margin-top:3px}
+.mb-cur small{font-size:14px;color:#1F4E78;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mb-cur .go{flex:none;height:38px;padding:0 16px;border-radius:19px;background:#FFFFFF;color:#1F4E78;font-size:14px;font-weight:600;display:grid;place-items:center}
+/* учебник: текущий урок подсвечен */
+html:not(.zz):not(.zq):not(.zy):not(.zx):not(.zw) body .mxm .matbg .les.cur{background:#DFEEFC!important;box-shadow:inset 0 0 0 1.5px #7FB6E8!important}
+/* чат: имя и «Преподаватель» ближе друг к другу */
+html body .mxm .mxf-chathd .nm{gap:0!important;line-height:1.2!important}
+html body .mxm .mxf-chathd .nm b{line-height:1.2!important}
+html body .mxm .mxf-chathd .nm small{margin-top:1px!important;line-height:1.2!important}
+</style>
