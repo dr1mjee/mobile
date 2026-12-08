@@ -3,7 +3,7 @@
 <head>
 <script id="mm-mobile-redirect" type="text/plain">
 /* 8 дек: с телефона — в мобильный Maomao Class (отдельное приложение). Переход включается сам, как только мобильная версия опубликована. ?pc=1 — остаться в кабинете */
-(function(){try{var M="https://maomao-school.com/mobile/";var u=new URL(location.href);if(u.searchParams.get("pc")==="1"){localStorage.setItem("mm-pc","1");return}if(localStorage.getItem("mm-pc")==="1")return;if(!matchMedia("(max-width: 820px) and (pointer: coarse)").matches)return;fetch(M+"version.txt",{cache:"no-store"}).then(function(r){if(r.ok)location.replace(M+u.search)}).catch(function(){})}catch(e){}})();
+(function(){try{var M="https://mobile.maomao-school.com/";var u=new URL(location.href);if(u.searchParams.get("pc")==="1"){localStorage.setItem("mm-pc","1");return}if(localStorage.getItem("mm-pc")==="1")return;if(!matchMedia("(max-width: 820px) and (pointer: coarse)").matches)return;fetch(M+"version.txt",{cache:"no-store"}).then(function(r){if(r.ok)location.replace(M+u.search)}).catch(function(){})}catch(e){}})();
 </script>
 
 <meta charset="UTF-8" />
@@ -129978,28 +129978,28 @@ function MaoMat_MMMatch({ t, L, open }) {
   const selRow = (qi) => { if (shown[qi] !== void 0) return; selA !== null ? tryPair(qi, selA) : setSelQ(selQ === qi ? null : qi); };
   const selOpt = (ai) => { selQ !== null ? tryPair(selQ, ai) : setSelA(selA === ai ? null : ai); };
   const left = P.opts.map((o, ai) => ai).filter((ai) => shownA[ai] === void 0);
-  return c.jsxs("div", {
-    className: "mm-pm2",
-    children: [
-      c.jsx("div", { className: "mm-pm-rows", children: P.q.map((q, qi) =>
+  /* 8 дек (2): ровная таблица — слева вопросы, справа ответы в тех же строках; найденный ответ встаёт в строку своего вопроса */
+  let li = 0;
+  const rightOf = P.q.map((q, qi) => (shown[qi] !== void 0 ? { ai: shown[qi], ok: !0 } : { ai: left[li++], ok: !1 }));
+  return c.jsx("div", {
+    className: "mm-pm3",
+    children: P.q.map((q, qi) => {
+      const r = rightOf[qi];
+      return c.jsxs("div", { className: "mm-pm3-row", children: [
         c.jsxs("button", {
           type: "button",
           onClick: () => selRow(qi),
-          className: Te("mm-pm-card mm-pm-row", selQ === qi && "sel", shown[qi] !== void 0 && "ok", bad && bad.q === qi && "mm-shake bad"),
-          children: [
-            c.jsx(MaoMat_Num, { n: qi + 1, sm: !0 }),
-            c.jsx("span", { className: "mm-zh mm-pm-t", children: MaoMat_Z(q) }),
-            c.jsx("span", { className: Te("mm-pm-slot", shown[qi] !== void 0 && "full"), children: shown[qi] !== void 0 ? c.jsx("span", { className: "mm-zh", children: MaoMat_Z(P.opts[shown[qi]]) }) : null }),
-          ],
-        }, qi)) }),
-      left.length ? c.jsx("div", { className: "mm-pm-bank", children: left.map((ai) =>
-        c.jsx("button", {
+          className: Te("mm-pm-card mm-pm3-q", selQ === qi && "sel", r.ok && "ok", bad && bad.q === qi && "mm-shake bad"),
+          children: [c.jsx(MaoMat_Num, { n: qi + 1, sm: !0 }), c.jsx("span", { className: "mm-zh mm-pm-t", children: MaoMat_Z(q) })],
+        }),
+        r.ai === void 0 ? c.jsx("span", {}) : c.jsx("button", {
           type: "button",
-          onClick: () => selOpt(ai),
-          className: Te("mm-pm-card mm-pm-chip", selA === ai && "sel", bad && bad.a === ai && "mm-shake bad"),
-          children: c.jsx("span", { className: "mm-zh mm-pm-t", children: MaoMat_Z(P.opts[ai]) }),
-        }, ai)) }) : null,
-    ],
+          onClick: () => !r.ok && selOpt(r.ai),
+          className: Te("mm-pm-card mm-pm3-a", !r.ok && selA === r.ai && "sel", r.ok && "ok", bad && bad.a === r.ai && "mm-shake bad"),
+          children: c.jsx("span", { className: "mm-zh mm-pm-t", children: MaoMat_Z(P.opts[r.ai]) }),
+        }, "a" + r.ai),
+      ] }, qi);
+    }),
   });
 }
 
@@ -134844,6 +134844,17 @@ html body .mm-layer .mm-pm-card.mm-pm-row.ok{border-color:transparent!important;
 html body .mm-layer .mm-pm-card.mm-pm-chip{min-height:52px;width:auto;flex:0 0 auto;padding:8px 20px}
 .mm-pm-chip .mm-pm-t{flex:none}
 @media (max-width:760px){html body .mm-layer .mm-pm-card.mm-pm-row{grid-template-columns:auto minmax(0,1fr);gap:8px 12px}.mm-pm-row .mm-pm-slot{grid-column:2;min-height:44px;font-size:18px}}
+</style>
+<style id="mm-pm3-css">
+/* «Подберите ответ»: две ровные колонки, пары в одной строке (8 дек) */
+.mm-pm3{display:flex;flex-direction:column;gap:10px;margin:14px 0 10px}
+.mm-pm3-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:stretch}
+html body .mm-layer .mm-pm-card.mm-pm3-q,html body .mm-layer .mm-pm-card.mm-pm3-a{width:100%;height:100%;min-height:62px;margin:0}
+html body .mm-layer .mm-pm-card.mm-pm3-a{padding-left:20px}
+html body .mm-layer .mm-pm-card.mm-pm3-q.ok,html body .mm-layer .mm-pm-card.mm-pm3-a.ok{border-color:#4C886A!important;background-color:#FFFFFF!important}
+.mm-pm3-a{animation:mmPm3In .28s ease}
+@keyframes mmPm3In{from{opacity:.3;transform:translateY(-4px)}}
+@media (max-width:760px){.mm-pm3-row{gap:8px}html body .mm-layer .mm-pm-card.mm-pm3-q,html body .mm-layer .mm-pm-card.mm-pm3-a{min-height:52px;padding:8px 12px;gap:8px}.mm-pm3 .mm-pm-t{font-size:17px}}
 </style>
 <style id="mob-css">
 /* Мобильный Maomao Class: стиль приложения Маомао — фон «Туман», белые карточки */
