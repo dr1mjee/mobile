@@ -127461,7 +127461,7 @@ function MMLProg({ box }) {
   const bar = H.useRef(null);
   H.useEffect(() => {
     const el = box.current; if (!el) return;
-    const f = () => { const mx = el.scrollHeight - el.clientHeight, fr = mx > 4 ? Math.min(1, el.scrollTop / mx) : 0; bar.current && (bar.current.style.width = fr * 100 + "%"); try { el.style.setProperty("--pch", MaoMat_progTint(Math.max(0.02, fr), 0.62)); } catch (e) {} };
+    const f = () => { const mx = el.scrollHeight - el.clientHeight, fr = mx > 4 ? Math.min(1, el.scrollTop / mx) : 0; bar.current && (bar.current.style.width = fr * 100 + "%"); try { const V = MaoMat_bookVars(MaoMat_curL); const R0 = el.closest(".mm-layer") || el; Object.keys(V).forEach((k) => R0.style.setProperty(k, V[k])); } catch (e) {} };
     el.addEventListener("scroll", f, { passive: !0 }); window.addEventListener("resize", f); f();
     return () => { el.removeEventListener("scroll", f); window.removeEventListener("resize", f); };
   }, []);
@@ -129772,6 +129772,15 @@ function MaoMat_progCol(f) {
   const m = (k) => Math.round((C[i][k] + (C[i + 1][k] - C[i][k]) * t) * 0.82);
   return "rgb(" + m(0) + "," + m(1) + "," + m(2) + ")";
 }
+/* цвет книги: 1 мята, 2 голубой, 3 лаванда, 4 персик, 5 розовый, 6 сливочный */
+const MaoMat_BOOKC = [[124, 203, 162], [127, 182, 232], [169, 155, 235], [242, 185, 124], [242, 154, 170], [227, 200, 106]];
+function MaoMat_bookVars(L) {
+  const m = L && String(L.key || "").match(/^mm_(?:hy|wb)(\d+)/);
+  const c = MaoMat_BOOKC[((m ? +m[1] : 1) - 1) % 6] || MaoMat_BOOKC[0];
+  const mix = (a) => "rgb(" + c.map((x) => Math.round(x + (255 - x) * a)).join(",") + ")";
+  const dk = "rgb(" + c.map((x) => Math.round(x * 0.78)).join(",") + ")";
+  return { "--bk": "rgb(" + c.join(",") + ")", "--cc": dk, "--pch": mix(0.62), "--pcs": mix(0.8) };
+}
 function MaoMat_progTint(f, a) {
   const m = MaoMat_progCol(f).match(/\d+/g).map((x) => Math.round(+x / 0.82));
   return "rgb(" + m.map((x) => Math.round(x + (255 - x) * a)).join(",") + ")";
@@ -129979,7 +129988,7 @@ function MaoMat_MMShow({ L, onClose }) {
   return Dc.createPortal(
     c.jsxs("div", {
       className: "mm-layer mm-show fixed inset-0 z-[60] bg-white flex flex-col" + (L && /^mm_hy2:/.test(L.key) ? " mm-b2" : "") + (curOn && !inkOn ? " mm-curon" : ""),
-      style: { "--pch": MaoMat_progTint((i + 1) / S.length, 0.62), "--pcs": MaoMat_progTint((i + 1) / S.length, 0.8) },
+      style: MaoMat_bookVars(L),
       onMouseMove: (e) => (navMove(e), curRef.current && ((curRef.current.style.transform = "translate(" + e.clientX + "px," + e.clientY + "px)"), (curRef.current.style.opacity = 1)), e.clientY < 90 ? (clearTimeout(barT.current), setBar(!0)) : bar && !e.target.closest(".mm-sh-bar") && hideBar(700)),
       children: [
         c.jsx("div", { className: "mm-sh-prog", children: c.jsx("div", { style: { width: (100 * (i + 1)) / S.length + "%" } }) }),
@@ -129991,7 +130000,7 @@ function MaoMat_MMShow({ L, onClose }) {
             c.jsx("button", { type: "button", onClick: onClose, "aria-label": "Выйти", title: "Выйти", className: "mm-back shrink-0", children: c.jsx(Bi, { size: 20 }) }),
           ],
         }),
-        curOn && !inkOn && c.jsx("div", { ref: curRef, className: "mm-sh-cur", "aria-hidden": "true", style: { "--cc": MaoMat_progCol((i + 1) / S.length) } }),
+        curOn && !inkOn && c.jsx("div", { ref: curRef, className: "mm-sh-cur", "aria-hidden": "true", style: null }),
         inkOn && c.jsx(MaoMat_Ink, { box: stage, dark: !1 }),
         wd && c.jsx("div", { className: "mm-sh-wpop", onClick: () => setWd(null), children: c.jsxs("div", { className: "mm-sh-wcard", onClick: (e) => e.stopPropagation(), children: [
           c.jsx("div", { className: "py", children: wd.py }),
@@ -135296,6 +135305,15 @@ html body .mm-show .mm-bub.mm-bub-on{box-shadow:inset 0 0 0 2px var(--pch)!impor
 html body .mm-show .mm-sh-rrow.on,html body .mm-show .mm-sh-word.on{background:var(--pcs)!important}
 </style>
 <style id="mm-lesson-pc">/* учебник: подсветка слова — цветом полоски прокрутки в этом месте урока */html body .mm-layer:not(.mm-show) .mm-tk:hover,html body .mm-layer:not(.mm-show) .mm-w:hover{background:var(--pch,var(--hv,#F1F3F5))!important}</style>
+<style id="mm-bookc">
+/* всё по цвету книги: полоска, курсор, подсветка слов */
+html:not(.zz):not(.zq):not(.zy) body .mm-layer .mm-sh-prog>div,html:not(.zz):not(.zq):not(.zy) body .mm-layer.mm-b2 .mm-sh-prog>div{background:var(--bk,#7CCBA2)!important;background-size:auto!important}
+html:not(.zz):not(.zq):not(.zy) body .mm-layer [style*="--bk"] .wbprog i,html:not(.zz):not(.zq):not(.zy) body .mm-layer .wbprog i{background:var(--bk,#7CCBA2)!important}
+/* место под нижнюю панель показа — на всех слайдах, кроме текстов */
+html body .mm-show .mm-sh-stage:not(:has(.mm-shs-lyr)){padding-bottom:96px!important}
+/* верхнее затухание в длинных текстах — строка над краем полностью уходит, без «торчащего» хвоста */
+html body .mm-show .mm-sh-lyr{-webkit-mask-image:linear-gradient(to bottom,transparent 0,transparent 9%,rgba(0,0,0,.5) 17%,#000 27%,#000 100%)!important;mask-image:linear-gradient(to bottom,transparent 0,transparent 9%,rgba(0,0,0,.5) 17%,#000 27%,#000 100%)!important}
+</style>
 <style id="mob-ui">
 /* Мобильный Maomao Class — мокап mob3: белый фон, крупный заголовок, строки, статус точкой и словом */
 html,body{background:#FFFFFF!important}
