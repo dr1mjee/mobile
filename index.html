@@ -129965,7 +129965,7 @@ function MaoMat_MMShow({ L, onClose }) {
           className: "mm-sh-nav" + (navOn ? " on" : ""),
           children: [
             c.jsxs("div", { className: "mm-sh-tools", children: [
-              c.jsx("button", { type: "button", className: Te("mm-sh-tool", curOn && "on"), "aria-pressed": curOn, title: "Курсор", "aria-label": "Курсор", onClick: () => setCur(!curOn), children: c.jsx("svg", { viewBox: "0 0 24 24", width: 22, height: 22, fill: "currentColor", stroke: "none", children: c.jsx("path", { d: "M7.6 5.1 17.4 11.9 12.9 12.9 10.7 17.9Z" }) }) }),
+              c.jsx("button", { type: "button", className: Te("mm-sh-tool", curOn && "on"), "aria-pressed": curOn, title: "Курсор", "aria-label": "Курсор", onClick: () => setCur(!curOn), children: c.jsx("svg", { viewBox: "0 0 24 24", width: 22, height: 22, fill: "currentColor", stroke: "none", children: c.jsx("path", { d: "M7 3.6v14.9l3.9-3.7 2.6 5.9 2.5-1.1-2.6-5.8h5.4z", transform: "translate(-0.6 0)" }) }) }),
               c.jsx("button", { type: "button", className: Te("mm-sh-tool", inkOn && "on"), "aria-pressed": inkOn, title: "Кисть", "aria-label": "Кисть", onClick: () => setInkOn(!inkOn), children: c.jsx(MaoMat_IcBrush, {}) }),
               inkOn && c.jsx("button", { type: "button", className: "mm-sh-tool", title: "Отменить штрих", "aria-label": "Отменить штрих", onClick: () => window.dispatchEvent(new Event("mm-ink-undo")), children: c.jsx(MaoMat_IcUndo, {}) }),
               inkOn && c.jsx("button", { type: "button", className: "mm-sh-tool", title: "Стереть всё", "aria-label": "Стереть всё", onClick: () => window.dispatchEvent(new Event("mm-ink-clear")), children: c.jsx("svg", { viewBox: "0 0 24 24", width: 20, height: 20, fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round", children: c.jsx("path", { d: "M6 6l12 12M18 6L6 18" }) }) }),
@@ -135187,6 +135187,10 @@ html:not(.zz):not(.zq):not(.zy) body .wbwrap .wbprog,html:not(.zz):not(.zq):not(
 /* обложка урока: всё строго по центру — без хвоста знака препинания и разрядки */
 html body .mm-sh-cover .mm-p:last-child,html body .mm-sh-thead .mm-p:last-child{margin-right:0!important}
 html body .mm-sh-cover .mm-sh-kick{padding-left:.14em}
+</style>
+<style id="mm-show7">
+html body .mm-show .mm-sh-bar{top:30px!important;background:none!important}
+html body .mmx .mxls-head h1{margin-left:4px}
 </style>
 <style id="mob-ui">
 /* Мобильный Maomao Class — мокап mob3: белый фон, крупный заголовок, строки, статус точкой и словом */
