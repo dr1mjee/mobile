@@ -129761,6 +129761,13 @@ function MaoMat_mmSlides(L) {
   return S;
 }
 const MaoMat_MM_SECS = [["grammar", "Грамматика"], ["texts", "Тексты"], ["tasks", "Задания"]];
+/* цвет полоски прогресса в точке f (0…1) — тот же градиент пастели, чуть темнее для видимости */
+function MaoMat_progCol(f) {
+  const C = [[124, 203, 162], [127, 182, 232], [169, 155, 235], [242, 154, 170], [242, 185, 124], [227, 200, 106]];
+  const x = Math.max(0, Math.min(1, f)) * (C.length - 1), i = Math.min(C.length - 2, Math.floor(x)), t = x - i;
+  const m = (k) => Math.round((C[i][k] + (C[i + 1][k] - C[i][k]) * t) * 0.82);
+  return "rgb(" + m(0) + "," + m(1) + "," + m(2) + ")";
+}
 function MaoMat_MMShow({ L, onClose }) {
   const S = H.useMemo(() => MaoMat_mmSlides(L), [L]);
   const R = MaoMat_useStages(L);
@@ -129975,7 +129982,7 @@ function MaoMat_MMShow({ L, onClose }) {
             c.jsx("button", { type: "button", onClick: onClose, "aria-label": "Выйти", title: "Выйти", className: "mm-back shrink-0", children: c.jsx(Bi, { size: 20 }) }),
           ],
         }),
-        curOn && !inkOn && c.jsx("div", { ref: curRef, className: "mm-sh-cur", "aria-hidden": "true" }),
+        curOn && !inkOn && c.jsx("div", { ref: curRef, className: "mm-sh-cur", "aria-hidden": "true", style: { "--cc": MaoMat_progCol((i + 1) / S.length) } }),
         inkOn && c.jsx(MaoMat_Ink, { box: stage, dark: !1 }),
         wd && c.jsx("div", { className: "mm-sh-wpop", onClick: () => setWd(null), children: c.jsxs("div", { className: "mm-sh-wcard", onClick: (e) => e.stopPropagation(), children: [
           c.jsx("div", { className: "py", children: wd.py }),
@@ -129988,7 +129995,7 @@ function MaoMat_MMShow({ L, onClose }) {
           className: "mm-sh-nav" + (navOn ? " on" : ""),
           children: [
             c.jsxs("div", { className: "mm-sh-tools", children: [
-              c.jsx("button", { type: "button", className: Te("mm-sh-tool", curOn && "on"), "aria-pressed": curOn, title: "Курсор", "aria-label": "Курсор", onClick: () => setCur(!curOn), children: c.jsx("svg", { viewBox: "0 0 24 24", width: 22, height: 22, fill: "currentColor", stroke: "none", children: c.jsx("path", { d: "M7 3.6v14.9l3.9-3.7 2.6 5.9 2.5-1.1-2.6-5.8h5.4z", transform: "translate(12 12) scale(1.1) translate(-11.2 -12)" }) }) }),
+              c.jsx("button", { type: "button", className: Te("mm-sh-tool", curOn && "on"), "aria-pressed": curOn, title: "Курсор", "aria-label": "Курсор", onClick: () => setCur(!curOn), children: c.jsxs("svg", { viewBox: "0 0 24 24", width: 22, height: 22, children: [c.jsx("circle", { cx: 12, cy: 12, r: 4.2, fill: "currentColor" }), c.jsx("circle", { cx: 12, cy: 12, r: 8.4, fill: "none", stroke: "currentColor", strokeWidth: 1.6 })] }) }),
               c.jsx("button", { type: "button", className: Te("mm-sh-tool", inkOn && "on"), "aria-pressed": inkOn, title: "Кисть", "aria-label": "Кисть", onClick: () => setInkOn(!inkOn), children: c.jsx(MaoMat_IcBrush, {}) }),
               inkOn && c.jsx("button", { type: "button", className: "mm-sh-tool", title: "Отменить штрих", "aria-label": "Отменить штрих", onClick: () => window.dispatchEvent(new Event("mm-ink-undo")), children: c.jsx(MaoMat_IcUndo, {}) }),
               inkOn && c.jsx("button", { type: "button", className: "mm-sh-tool", title: "Стереть всё", "aria-label": "Стереть всё", onClick: () => window.dispatchEvent(new Event("mm-ink-clear")), children: c.jsx("svg", { viewBox: "0 0 24 24", width: 20, height: 20, fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round", children: c.jsx("path", { d: "M6 6l12 12M18 6L6 18" }) }) }),
@@ -135263,6 +135270,7 @@ html body .mm-sh-cur::after{content:"";position:absolute;inset:4px;border-radius
 <style id="mm-cur2">/* курсор показа: один хорошо видимый цвет — фирменный зелёный с белым ободком */html body .mm-sh-cur{width:18px!important;height:18px!important;left:-9px!important;top:-9px!important;background:#3E9A6B!important;box-shadow:0 0 0 3px #FFFFFF,0 3px 10px rgba(0,0,0,.25)!important}html body .mm-sh-cur::after{display:none!important}</style>
 <style id="mm-online">html:not(.zz):not(.zq):not(.zy):not(.zx):not(.zw) body .mm-chat-top .mm-chat-st{line-height:1!important;height:18px;align-items:center!important}html:not(.zz):not(.zq):not(.zy):not(.zx):not(.zw) body .mm-chat-top .mm-chat-st::before{flex:none;transform:translateY(.5px)}</style>
 <style id="mm-boot-simple">/* загрузка: только косая шторка — логотип появляется по наклону полос и уходит той же шторкой, без блика */html body .mxboot .mxlogo path.s{display:none!important}</style>
+<style id="mm-cur3">html body .mm-sh-cur{background:var(--cc,#3E9A6B)!important;transition:opacity .2s,background-color .4s}</style>
 <style id="mob-ui">
 /* Мобильный Maomao Class — мокап mob3: белый фон, крупный заголовок, строки, статус точкой и словом */
 html,body{background:#FFFFFF!important}
