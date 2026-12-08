@@ -35,10 +35,15 @@ rep('</head>', css + '</head>')
 s = s.replace('"#D4E1E3"', '"#FFFFFF"').replace(':"#DDDDDD"', ':"#FFFFFF"')
 s = s.replace('<meta name="theme-color" content="#DDDDDD" />', '<meta name="theme-color" content="#FFFFFF" />')
 s = s.replace('html body .mxboot{background:linear-gradient(180deg,#D4E1E3 0%,#E3EBED 38%,#F1F3F5 100%)!important}', 'html body .mxboot{background:#FFFFFF!important}')
+# превью ссылки — своё для мобильной версии
+s = s.replace('<meta property="og:url" content="https://class.maomao-school.com/">', '<meta property="og:url" content="https://mobile.maomao-school.com/">')
+s = s.replace('https://class.maomao-school.com/og.png', 'https://mobile.maomao-school.com/og.png')
+s = s.replace('<meta property="og:description" content="Личный кабинет: расписание, уроки и оплата">', '<meta property="og:description" content="Приложение для телефона: расписание, уроки и оплата">')
 os.makedirs(MO, exist_ok=True)
 open(os.path.join(MO, 'index.html'), 'w', encoding='utf-8').write(s)
-for f in ['favicon.svg','favicon-32.png','favicon-48.png','favicon-96.png','icon-192.png','icon-512.png','apple-touch-icon.png','logo.svg','logo-dark.svg','kaiti.woff2','og.png','.nojekyll']:
+for f in ['favicon.svg','favicon-32.png','favicon-48.png','favicon-96.png','icon-192.png','icon-512.png','apple-touch-icon.png','logo.svg','logo-dark.svg','kaiti.woff2','.nojekyll']:
     shutil.copy(os.path.join(CL, f), os.path.join(MO, f))
+shutil.copy(os.path.join(here, 'og-mobile.png'), os.path.join(MO, 'og.png'))
 shutil.copytree(os.path.join(CL, 'covers'), os.path.join(MO, 'covers'), dirs_exist_ok=True)
 open(os.path.join(MO, 'version.txt'), 'w').write(str(int(time.time())))
 print('ok', len(s))
