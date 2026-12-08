@@ -127526,7 +127526,7 @@ function MaoMat_Ink({ box, dark }) {
   }, []);
   const down = (e) => {
     e.currentTarget.setPointerCapture(e.pointerId);
-    cur.current = [{ x: e.clientX, y: e.clientY, r: 1.4, t: e.timeStamp }];
+    cur.current = [{ x: e.clientX, y: e.clientY, r: 1, t: e.timeStamp }];
     strokes.current.push(cur.current);
   };
   const move = (e) => {
@@ -127537,8 +127537,8 @@ function MaoMat_Ink({ box, dark }) {
     if (d < 1.2) return;
     const v = d / Math.max(1, e.timeStamp - a.t);
     const pr = e.pointerType === "pen" && e.pressure ? 0.5 + e.pressure : 1;
-    const target = Math.max(2.2, Math.min(8, 8 - v * 3)) * pr;
-    const pt = { x: (a.x + e.clientX) / 4 + e.clientX / 2, y: (a.y + e.clientY) / 4 + e.clientY / 2, r: a.r + (target - a.r) * 0.35, t: e.timeStamp };
+    const target = Math.max(1.2, Math.min(3.6, 3.6 - v * 1.4)) * pr;
+    const pt = { x: (a.x + e.clientX * 3) / 4, y: (a.y + e.clientY * 3) / 4, r: a.r + (target - a.r) * 0.3, t: e.timeStamp };
     p.push(pt);
     paint([a, pt]);
   };
@@ -135098,7 +135098,7 @@ html body .mm-show .mm-sh-nav{position:relative;z-index:20}
 .mm-sh-tool svg{display:block}
 /* курсор показа: мягкая точка с ободком */
 .mm-show.mm-curon,.mm-show.mm-curon *{cursor:none!important}
-.mm-sh-cur{position:fixed;left:-11px;top:-11px;width:22px;height:22px;border-radius:50%;background:rgba(31,35,41,.85);box-shadow:0 0 0 5px rgba(169,155,235,.35),0 4px 12px rgba(0,0,0,.18);pointer-events:none;z-index:200;opacity:0;transition:opacity .2s}
+.mm-sh-cur{position:fixed;left:-7px;top:-7px;width:14px;height:14px;border-radius:50%;background:rgba(31,35,41,.9);box-shadow:0 0 0 3px rgba(169,155,235,.3),0 2px 6px rgba(0,0,0,.15);pointer-events:none;z-index:200;opacity:0;transition:opacity .2s}
 .mm-show .mm-ink{position:fixed!important;inset:0;z-index:15}
 /* плашка слова */
 .mm-sh-wpop{position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:rgba(26,26,26,.18);animation:mmWp .18s ease}
