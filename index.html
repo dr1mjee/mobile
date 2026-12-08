@@ -127499,13 +127499,12 @@ function MaoMat_Ink({ box, dark }) {
   const paint = (pts) => {
     const cx = ctx();
     if (!cx) return;
-    cx.fillStyle = color;
+    /* гладкие сглаженные отрезки вместо штампа кружками — без пиксельных краёв */
+    cx.strokeStyle = color; cx.lineCap = "round"; cx.lineJoin = "round";
     for (let i = 1; i < pts.length; i++) {
-      const a = pts[i - 1], b = pts[i], d = Math.hypot(b.x - a.x, b.y - a.y), n = Math.max(1, Math.ceil(d / 0.8));
-      for (let k = 0; k < n; k++) {
-        const t = k / n;
-        cx.beginPath(); cx.arc(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, a.r + (b.r - a.r) * t, 0, 7); cx.fill();
-      }
+      const a = pts[i - 1], b = pts[i];
+      cx.lineWidth = a.r + b.r;
+      cx.beginPath(); cx.moveTo(a.x, a.y); cx.lineTo(b.x, b.y); cx.stroke();
     }
   };
   const redraw = () => { const cx = ctx(); if (!cx) return; cx.clearRect(0, 0, innerWidth, innerHeight); strokes.current.forEach(paint); };
@@ -127766,7 +127765,7 @@ function MaoMat_LessonScreen({ lesson: L }) {
                 className: Te("w-full max-w-[1040px] mx-auto px-5 lg:px-10 pb-16", canHover && "pt-4"),
                 style: wide ? { zoom: MaoMat_zoom() } : void 0,
                 children: [
-                  c.jsxs("div", { className: "mm-lhd", children: [c.jsxs("div", { className: "wbtop", children: [c.jsx("button", { className: "wbbk", "aria-label": "Выйти", onClick: nav.pop, children: c.jsx("svg", { width: 20, height: 20, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true", style: { display: "block" }, children: c.jsx("path", { d: "M15 5.5l-6.5 6.5 6.5 6.5" }) }) }), c.jsxs("div", { className: "wblt", children: [c.jsx("span", { className: "pill", children: L.num ? "Урок " + L.num : "Повторение" }), c.jsx("small", { children: L.titleRu || L.title })] }), c.jsx(MMSoundBtn, {}), L.mm && c.jsx("button", { type: "button", className: "wbbk mm-playbtn", "aria-label": "Показ урока", title: "Показ урока", onClick: () => (MaoMat_stop(), setShow(!0)), children: c.jsx(MaoMat_IconShow, { size: 20 }) })] }), c.jsx(MMLProg, { box })] }),
+                  c.jsxs("div", { className: "mm-lhd", children: [c.jsxs("div", { className: "wbtop", children: [c.jsx("button", { className: "wbbk", "aria-label": "Выйти", onClick: nav.pop, children: c.jsx("svg", { width: 20, height: 20, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true", style: { display: "block" }, children: c.jsx("path", { d: "M15 5.5l-6.5 6.5 6.5 6.5" }) }) }), c.jsxs("div", { className: "wblt", children: [c.jsx("span", { className: "pill", children: L.num ? "Урок " + L.num : "Повторение" }), c.jsx("small", { children: L.titleRu || L.title })] }), c.jsx(MMSoundBtn, {}), L.mm && c.jsx("button", { type: "button", className: "wbbk mm-playbtn", "aria-label": "Показ урока", title: "Показ урока", onClick: () => (MaoMat_stop(), setShow(!0)), children: c.jsx(MaoMat_IconShow, { size: 20 }) })] }), null] }),
                   has.words && c.jsxs("section", {
                     "data-sec": "words",
                     children: [
@@ -129827,6 +129826,11 @@ function MaoMat_MMShow({ L, onClose }) {
   /* курсор и кисть из нижней панели */
   const [curOn, setCurOn] = H.useState(() => { try { return localStorage.getItem("mm-show-cur") !== "0"; } catch (e) { return !0; } });
   const [inkOn, setInkOn] = H.useState(!1);
+  /* нижняя панель прячется, когда мышь не у нижнего края */
+  const [navOn, setNavOn] = H.useState(!0);
+  const navT = H.useRef(0);
+  H.useEffect(() => ((navT.current = setTimeout(() => setNavOn(!1), 2200)), () => clearTimeout(navT.current)), []);
+  const navMove = (e) => { if (e.clientY > window.innerHeight - 140) { clearTimeout(navT.current); navOn || setNavOn(!0); } else if (navOn && !(e.target.closest && e.target.closest(".mm-sh-nav"))) { clearTimeout(navT.current); navT.current = setTimeout(() => setNavOn(!1), 800); } };
   const curRef = H.useRef(null);
   const setCur = (v) => { setCurOn(v); try { localStorage.setItem("mm-show-cur", v ? "1" : "0"); } catch (e) {} };
   H.useEffect(() => { window.dispatchEvent(new Event("mm-ink-clear")); setWd(null); }, [i]);
@@ -129937,7 +129941,7 @@ function MaoMat_MMShow({ L, onClose }) {
   return Dc.createPortal(
     c.jsxs("div", {
       className: "mm-layer mm-show fixed inset-0 z-[60] bg-white flex flex-col" + (L && /^mm_hy2:/.test(L.key) ? " mm-b2" : "") + (curOn && !inkOn ? " mm-curon" : ""),
-      onMouseMove: (e) => (curRef.current && ((curRef.current.style.transform = "translate(" + e.clientX + "px," + e.clientY + "px)"), (curRef.current.style.opacity = 1)), e.clientY < 90 ? (clearTimeout(barT.current), setBar(!0)) : bar && !e.target.closest(".mm-sh-bar") && hideBar(700)),
+      onMouseMove: (e) => (navMove(e), curRef.current && ((curRef.current.style.transform = "translate(" + e.clientX + "px," + e.clientY + "px)"), (curRef.current.style.opacity = 1)), e.clientY < 90 ? (clearTimeout(barT.current), setBar(!0)) : bar && !e.target.closest(".mm-sh-bar") && hideBar(700)),
       children: [
         c.jsx("div", { className: "mm-sh-prog", children: c.jsx("div", { style: { width: (100 * (i + 1)) / S.length + "%" } }) }),
         c.jsxs("div", {
@@ -129958,10 +129962,10 @@ function MaoMat_MMShow({ L, onClose }) {
         ] }) }),
         c.jsx("div", { ref: stage, className: "mm-sh-stage", children: c.jsx("div", { className: Te("mm-sh-slide", "mm-shs-" + s.t, s.t === "text" && (s.tx.type === "chat" ? "mm-shs-lyr mm-shs-chat" : "mm-shs-lyr")), children: body }, i) }),
         c.jsxs("div", {
-          className: "mm-sh-nav",
+          className: "mm-sh-nav" + (navOn ? " on" : ""),
           children: [
             c.jsxs("div", { className: "mm-sh-tools", children: [
-              c.jsx("button", { type: "button", className: Te("mm-sh-tool", curOn && "on"), "aria-pressed": curOn, title: "Курсор", "aria-label": "Курсор", onClick: () => setCur(!curOn), children: c.jsx("svg", { viewBox: "0 0 24 24", width: 22, height: 22, fill: "none", stroke: "currentColor", strokeWidth: 1.9, strokeLinejoin: "round", children: c.jsx("path", { d: "M7.4 4.6l12 8-5.5 1.2-2.9 5.8z" }) }) }),
+              c.jsx("button", { type: "button", className: Te("mm-sh-tool", curOn && "on"), "aria-pressed": curOn, title: "Курсор", "aria-label": "Курсор", onClick: () => setCur(!curOn), children: c.jsx("svg", { viewBox: "0 0 24 24", width: 22, height: 22, fill: "currentColor", stroke: "none", children: c.jsx("path", { d: "M7.6 5.1 17.4 11.9 12.9 12.9 10.7 17.9Z" }) }) }),
               c.jsx("button", { type: "button", className: Te("mm-sh-tool", inkOn && "on"), "aria-pressed": inkOn, title: "Кисть", "aria-label": "Кисть", onClick: () => setInkOn(!inkOn), children: c.jsx(MaoMat_IcBrush, {}) }),
               inkOn && c.jsx("button", { type: "button", className: "mm-sh-tool", title: "Отменить штрих", "aria-label": "Отменить штрих", onClick: () => window.dispatchEvent(new Event("mm-ink-undo")), children: c.jsx(MaoMat_IcUndo, {}) }),
               inkOn && c.jsx("button", { type: "button", className: "mm-sh-tool", title: "Стереть всё", "aria-label": "Стереть всё", onClick: () => window.dispatchEvent(new Event("mm-ink-clear")), children: c.jsx("svg", { viewBox: "0 0 24 24", width: 20, height: 20, fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round", children: c.jsx("path", { d: "M6 6l12 12M18 6L6 18" }) }) }),
@@ -135159,6 +135163,25 @@ html body .mm-show .mm-sh-btn-go{box-shadow:0 4px 14px -6px rgba(26,26,26,.35)!i
 html body .mm-show .mm-sh-btn svg{stroke-width:1.8}
 html body .mm-show .mm-sh-btn:disabled{opacity:.45!important}
 html body .mm-show .mm-sh-count{font-size:14px!important;font-weight:600;color:#1A1A1A!important;background:#FFFFFF;border:1px solid #D9DDE2;border-radius:16px;padding:6px 12px;box-shadow:0 4px 14px -6px rgba(26,26,26,.18)}
+</style>
+<style id="mm-show5">
+html body .mm-show .mm-sh-tool svg,html body .mm-show .mm-sh-btn svg{shape-rendering:geometricPrecision}
+html body .mm-show .mm-sh-btn,html body .mm-show .mm-sh-tool{width:54px!important;height:54px!important;box-sizing:border-box}
+html body .mm-show .mm-sh-btn-go{border:1px solid #1A1A1A!important}
+/* шкалы прогресса — радуга пастели */
+html:not(.zz):not(.zq):not(.zy) body .mm-layer .mm-sh-prog{height:4px}
+html:not(.zz):not(.zq):not(.zy) body .mm-layer .mm-sh-prog>div,html:not(.zz):not(.zq):not(.zy) body .mm-layer.mm-b2 .mm-sh-prog>div{background:linear-gradient(90deg,#7CCBA2,#7FB6E8,#A99BEB,#F29AAA,#F2B97C,#E3C86A)!important;background-size:100vw 100%!important}
+html:not(.zz):not(.zq):not(.zy) body .wbprog i,html:not(.zz):not(.zq):not(.zy) body .wbwrap .wbprog i,html:not(.zz):not(.zq):not(.zy) body .mm-lhd .wbprog i{background:linear-gradient(90deg,#7CCBA2,#7FB6E8,#A99BEB,#F29AAA,#F2B97C,#E3C86A)!important}
+/* тетрадь: верный ответ — зелёный */
+html:not(.zz):not(.zq):not(.zy) body .wbopt.ok,html:not(.zz):not(.zq):not(.zy) body .wbwrap .wbopt.ok,html:not(.zz):not(.zq):not(.zy) body .wbslot.ok{background:#DDF3E7!important;color:#1E5A3D!important;box-shadow:inset 0 0 0 2px #3E9A6B!important}
+</style>
+<style id="mm-show6">
+html body .mm-show .mm-sh-nav{position:absolute!important;left:0;right:0;bottom:0;padding:0 28px 22px;opacity:0;transform:translateY(16px);transition:opacity .25s ease,transform .3s ease;pointer-events:none}
+html body .mm-show .mm-sh-nav.on{opacity:1;transform:none;pointer-events:auto}
+/* полоска прогресса показа — как в тетради: тонкая, скруглённая, радуга */
+html:not(.zz):not(.zq):not(.zy) body .mm-layer .mm-sh-prog{height:6px!important;margin:14px 28px 0;border-radius:3px;background:rgba(26,26,26,.06)!important;overflow:hidden}
+html:not(.zz):not(.zq):not(.zy) body .mm-layer .mm-sh-prog>div{border-radius:3px}
+html:not(.zz):not(.zq):not(.zy) body .wbwrap .wbprog,html:not(.zz):not(.zq):not(.zy) body .wbprog{height:6px!important;border-radius:3px!important}
 </style>
 <style id="mob-ui">
 /* Мобильный Maomao Class — мокап mob3: белый фон, крупный заголовок, строки, статус точкой и словом */
