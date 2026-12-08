@@ -1,0 +1,73 @@
+<style id="mob-ui">
+/* Мобильный Maomao Class — мокап mob3: белый фон, крупный заголовок, строки, статус точкой и словом */
+html,body{background:#FFFFFF!important}
+html:not(.zz):not(.zq):not(.zy) body,html:not(.zz):not(.zq):not(.zy) body .mmx.mxm,html:not(.zz):not(.zq):not(.zy) body .mm-fog,html:not(.zz):not(.zq):not(.zy) body .fixed.inset-0:has(> .mm-fog),html:not(.zz):not(.zq):not(.zy) body #root,html:not(.zz):not(.zq):not(.zy) body .app-shell:not(:has(.mmx)),html:not(.zz):not(.zq):not(.zy) body .mm-stage{background:#FFFFFF!important;background-image:none!important}
+html:not(.zz):not(.zq):not(.zy) body .mxm .matbg{background:transparent!important}
+html:not(.zz):not(.zq):not(.zy) body .mxm .mxm-tab{background:#F5F5F5!important;box-shadow:0 8px 26px -14px rgba(26,26,26,.3)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+@media (min-width:600px){html:not(.zz) body .mmx.mxm{max-width:480px;margin:0 auto;left:0;right:0;box-shadow:0 0 0 1px rgba(26,26,26,.06)}}
+.mb-hd{height:calc(env(safe-area-inset-top) + 64px);display:flex;align-items:flex-end;justify-content:flex-end;padding:0 20px 6px}
+.mb-hd.bk{justify-content:flex-start}
+.mb-rb{width:40px;height:40px;border-radius:50%;background:#F1F1F1;border:0;display:grid;place-items:center;color:#555;overflow:hidden;padding:0}
+.mb-rb img{width:100%;height:100%;object-fit:cover}
+.mb-rb span{display:grid;place-items:center}
+.mb-ti{padding:6px 24px 14px}
+.mb-tt{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.mb-ti h1{font-size:30px;font-weight:700;letter-spacing:-.025em;line-height:1.15;margin:0;color:#111}
+.mb-sub{font-size:15px;color:#7A7A7A;margin-top:4px}
+.mb-chip{height:34px;padding:0 14px;border-radius:17px;border:0;background:#F1F1F1;font-size:14px;font-weight:600;color:#111}
+.mb-plus{width:38px;height:38px;border-radius:50%;border:0;background:#111;color:#fff;font-size:22px;line-height:1;display:grid;place-items:center;padding:0 0 2px}
+.mb-list{display:flex;flex-direction:column}
+.mb-gap{margin-top:14px}
+.mb-ln{display:flex;align-items:center;gap:14px;min-height:70px;padding:10px 24px;border:0;border-bottom:1px solid #F2F2F2;background:none;width:100%;text-align:left;color:#111;font:inherit}
+.mb-l{width:58px;flex:none;font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}
+.mb-n{flex:1;min-width:0;display:flex;flex-direction:column}
+.mb-n b{font-size:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mb-n small{font-size:13px;color:#7A7A7A;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mb-ch{color:#C4C4C4;font-size:20px;margin-left:2px}
+.mb-st{display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:500;white-space:nowrap}
+.mb-st i{width:7px;height:7px;border-radius:50%}
+.mb-kv{min-height:62px}
+.mb-kv .k{flex:1;font-size:16px;color:#7A7A7A;white-space:nowrap}
+.mb-kv b{font-size:17px;font-weight:600}
+.mb-r{font-size:17px;font-weight:600}
+.mb-badge,.mb-chat em{min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#111;color:#fff;font-size:11px;font-weight:600;font-style:normal;display:grid;place-items:center}
+.mb-chat .r1,.mb-chat .r2{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.mb-chat .r1 small{font-size:13px;color:#7A7A7A;margin:0;flex:none}
+.mb-chat .r2{margin-top:3px}
+.mb-chat .r2 small{font-size:14px;margin:0}
+.mb-empty{margin:4px 24px;padding:22px 0;color:#7A7A7A;font-size:15px}
+.mb-plq{display:flex;justify-content:space-between;align-items:center;margin:18px 20px 0;width:calc(100% - 40px);padding:16px 20px;border:0;border-radius:22px;font:inherit;text-align:left}
+.mb-plq span{font-size:15px;font-weight:500}
+.mb-plq b{font-size:20px;font-weight:700;color:#111}
+.mb-plq.peach{background:#FCE8D3}.mb-plq.peach span{color:#7A4716}
+.mb-hero{margin:6px 20px 0;border-radius:26px;padding:24px;background:#F1F1F1;display:flex;flex-direction:column}
+.mb-hero span{font-size:14px;font-weight:500;color:#7A7A7A}
+.mb-hero b{font-size:34px;font-weight:700;letter-spacing:-.03em;margin-top:6px;color:#111}
+.mb-hero b.sm{font-size:24px}
+.mb-hero small{font-size:15px;margin-top:4px;color:#7A7A7A}
+.mb-hero.lav{background:#EAE5FD}.mb-hero.lav span,.mb-hero.lav small{color:#43358A}
+.mb-hero.mint{background:#DDF3E7}.mb-hero.mint span,.mb-hero.mint small{color:#1E5A3D}
+.mb-hero.mint b{font-size:40px}
+.mb-bk{height:52px;border-radius:26px;background:#111;color:#fff!important;display:grid;place-items:center;font-size:16px;font-weight:600;margin-top:20px;text-decoration:none}
+.mb-big{display:grid;place-items:center;margin:18px 20px 0;width:calc(100% - 40px);height:56px;border-radius:28px;border:0;background:#111;color:#fff;font-size:17px;font-weight:600}
+.mb-days{display:flex;align-items:center;gap:2px;padding:0 6px 8px}
+.mb-wa{width:26px;height:66px;border:0;background:none;color:#B5B5B5;font-size:20px;flex:none;padding:0}
+.mb-dg{flex:1;display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.mb-dg button{height:66px;border-radius:20px;border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#111;padding:0}
+.mb-dg button span{font-size:12px;color:#8A8A8A}
+.mb-dg button b{font-size:18px;font-weight:600}
+.mb-dg button i{width:5px;height:5px;border-radius:50%;background:#B5B5B5}
+.mb-dg button.now b{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
+.mb-dg button.on{background:#111;color:#fff}
+.mb-dg button.on span{color:#CFCFCF}
+.mb-dg button.on i{background:#fff}
+.mb-dg button.on.now b{text-decoration:none}
+</style>
+<style id="mob-ui2">
+.mb-hero.peach{background:#FCE8D3}.mb-hero.peach span,.mb-hero.peach small{color:#7A4716}
+.mb-hero.sky{background:#DFEEFC}.mb-hero.sky span,.mb-hero.sky small{color:#1F4E78}
+.mb-hero .mb-bk{border:0;width:100%;font:inherit;font-size:16px;font-weight:600}
+.mb-lbl{font-size:13px;font-weight:500;color:#7A7A7A;margin:22px 24px 4px}
+.mb-kv b{text-align:right;max-width:60%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mxm:not(.mxm-pushed) .mxm-main>:first-child:not(.mb-hd):not(.mxm-card){margin-top:calc(env(safe-area-inset-top) + 50px)!important}
+</style>
