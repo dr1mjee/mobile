@@ -132709,7 +132709,7 @@ function MXAccess({ a, parents, onUnlink, onArchive, onDelete }) {
     }
   } }) : null);
 }
-const MXSPIN = '<div class="mxlogo" role="img" aria-label="Загрузка"><svg viewBox="-12 -12 1387 705" aria-hidden="true"><path class="o" pathLength="1" d="M0,681 L233,680 L572,57 L642,200 L380,681 L613,681 L690,539 L761,681 L993,681 L1363,0 L1131,0 L791,624 L721,481 L982,0 L750,0 L673,142 L602,0 L370,0Z"/><path class="f" d="M0,681 L233,680 L572,57 L642,200 L380,681 L613,681 L690,539 L761,681 L993,681 L1363,0 L1131,0 L791,624 L721,481 L982,0 L750,0 L673,142 L602,0 L370,0Z"/></svg></div><div class="mxcopy">© 2026 Maomao Class</div>';
+const MXSPIN = '<div class="mxlogo" role="img" aria-label="Загрузка"><svg viewBox="-12 -12 1387 705" aria-hidden="true"><defs><linearGradient id="mmRb" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7CCBA2"/><stop offset=".2" stop-color="#7FB6E8"/><stop offset=".4" stop-color="#A99BEB"/><stop offset=".6" stop-color="#F29AAA"/><stop offset=".8" stop-color="#F2B97C"/><stop offset="1" stop-color="#E3C86A"/></linearGradient></defs><path class="f" d="M0,681 L233,680 L572,57 L642,200 L380,681 L613,681 L690,539 L761,681 L993,681 L1363,0 L1131,0 L791,624 L721,481 L982,0 L750,0 L673,142 L602,0 L370,0Z"/><path class="s" fill="url(#mmRb)" d="M0,681 L233,680 L572,57 L642,200 L380,681 L613,681 L690,539 L761,681 L993,681 L1363,0 L1131,0 L791,624 L721,481 L982,0 L750,0 L673,142 L602,0 L370,0Z"/></svg></div><div class="mxcopy">© 2026 Maomao Class</div>';
 function MXBoot() {
   return H.createElement("div", { className: "mxboot r", dangerouslySetInnerHTML: { __html: MXSPIN } });
 }
@@ -135226,14 +135226,23 @@ html:not(.zz):not(.zq):not(.zy):not(.zx) body .mxfl-hero.st-live{background:#DFE
 </style>
 <style id="mm-boot2">@media (min-width:1024px){html body .mxboot .mxlogo{width:320px}}</style>
 <style id="mm-boot-draw">
-/* загрузка: сплошной векторный логотип, мягкое «дыхание» масштабом — без контуров и серого */
-html body .mxboot .mxlogo{animation:mxBreath 1.8s cubic-bezier(.45,0,.55,1) infinite!important;transform-origin:50% 50%}
-html body .mxboot .mxlogo svg{shape-rendering:geometricPrecision}
-html body .mxboot .mxlogo path.o{display:none}
-html body .mxboot .mxlogo path.f{fill:#1F2329}
-@keyframes mxBreath{0%,100%{transform:scale(1)}50%{transform:scale(.93)}}
-@media (prefers-reduced-motion:reduce){html body .mxboot .mxlogo{animation:none!important}}
+/* загрузка: логотип проявляется косой шторкой по наклону полос, по нему проходит радужный блик пастели, затем уходит той же шторкой */
+html body .mxboot .mxlogo{animation:none!important}
+html body .mxboot .mxlogo svg{overflow:visible;shape-rendering:geometricPrecision}
+html body .mxboot .mxlogo path.f{fill:#1F2329;animation:mxRev 3.2s cubic-bezier(.65,0,.35,1) infinite}
+html body .mxboot .mxlogo path.s{animation:mxShine 3.2s cubic-bezier(.45,0,.25,1) infinite}
+@keyframes mxRev{
+ 0%{clip-path:polygon(-50% 100%,-27% 100%,0% 0%,-50% 0%)}
+ 32%{clip-path:polygon(-50% 100%,104% 100%,131% 0%,-50% 0%)}
+ 82%{clip-path:polygon(-50% 100%,104% 100%,131% 0%,-50% 0%)}
+ 82.01%{clip-path:polygon(-50% 100%,150% 100%,150% 0%,-23% 0%)}
+ 100%{clip-path:polygon(104% 100%,150% 100%,150% 0%,131% 0%)}}
+@keyframes mxShine{
+ 0%,30%{clip-path:polygon(-74% 100%,-50% 100%,-23% 0%,-47% 0%)}
+ 76%,100%{clip-path:polygon(104% 100%,128% 100%,155% 0%,131% 0%)}}
+@media (prefers-reduced-motion:reduce){html body .mxboot .mxlogo path.f,html body .mxboot .mxlogo path.s{animation:none}html body .mxboot .mxlogo path.s{display:none}}
 </style>
+
 
 
 <style id="mm-align9">
@@ -135251,6 +135260,7 @@ html body .mm-sh-cur{width:20px!important;height:20px!important;left:-10px!impor
 html body .mm-sh-cur::after{content:"";position:absolute;inset:4px;border-radius:50%;background:#1F2329}
 </style>
 <style id="mm-stage-pad">/* под нижнюю панель показа оставлено место — она не наезжает на слайд */html body .mm-show .mm-sh-stage{padding-bottom:96px!important}</style>
+<style id="mm-cur2">/* курсор показа: один хорошо видимый цвет — фирменный зелёный с белым ободком */html body .mm-sh-cur{width:18px!important;height:18px!important;left:-9px!important;top:-9px!important;background:#3E9A6B!important;box-shadow:0 0 0 3px #FFFFFF,0 3px 10px rgba(0,0,0,.25)!important}html body .mm-sh-cur::after{display:none!important}</style>
 <style id="mob-ui">
 /* Мобильный Maomao Class — мокап mob3: белый фон, крупный заголовок, строки, статус точкой и словом */
 html,body{background:#FFFFFF!important}
@@ -135327,7 +135337,7 @@ html:not(.zz):not(.zq):not(.zy) body .mxm .mxm-tab{background:#F5F5F5!important;
 </head>
 <style>@media (max-width:639px){.mm-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;padding:3px;border-radius:20px}.mm-tabp{justify-content:center;padding:0 6px;font-size:13.5px;height:36px;border-radius:17px}.mm-hdr .mm-brand span{display:none}.mm-hdr .mm-brand img{width:30px;height:30px}.mm-im:has(>.mm-oneoff){display:flex;justify-content:center}}.mm-hdr-sp{width:40px;height:40px;flex:none}.mm-tsgw{display:grid;grid-template-columns:1fr 1fr;gap:2px;padding:3px;margin-bottom:14px;border-radius:18px;background:#F5F5F5}.mm-tsg{height:40px;border-radius:15px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;color:rgba(26,26,26,.55)}.mm-tsg.on{background:#FFFFFF;color:#2A2A2A;font-weight:600}</style>
 <body>
-<div id="root"><div id="mm-boot" class="mxboot"><div class="mxlogo" role="img" aria-label="Загрузка"><svg viewBox="-12 -12 1387 705" aria-hidden="true"><path class="o" pathLength="1" d="M0,681 L233,680 L572,57 L642,200 L380,681 L613,681 L690,539 L761,681 L993,681 L1363,0 L1131,0 L791,624 L721,481 L982,0 L750,0 L673,142 L602,0 L370,0Z"/><path class="f" d="M0,681 L233,680 L572,57 L642,200 L380,681 L613,681 L690,539 L761,681 L993,681 L1363,0 L1131,0 L791,624 L721,481 L982,0 L750,0 L673,142 L602,0 L370,0Z"/></svg></div><div class="mxcopy">© 2026 Maomao Class</div></div></div>
+<div id="root"><div id="mm-boot" class="mxboot"><div class="mxlogo" role="img" aria-label="Загрузка"><svg viewBox="-12 -12 1387 705" aria-hidden="true"><defs><linearGradient id="mmRb" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7CCBA2"/><stop offset=".2" stop-color="#7FB6E8"/><stop offset=".4" stop-color="#A99BEB"/><stop offset=".6" stop-color="#F29AAA"/><stop offset=".8" stop-color="#F2B97C"/><stop offset="1" stop-color="#E3C86A"/></linearGradient></defs><path class="f" d="M0,681 L233,680 L572,57 L642,200 L380,681 L613,681 L690,539 L761,681 L993,681 L1363,0 L1131,0 L791,624 L721,481 L982,0 L750,0 L673,142 L602,0 L370,0Z"/><path class="s" fill="url(#mmRb)" d="M0,681 L233,680 L572,57 L642,200 L380,681 L613,681 L690,539 L761,681 L993,681 L1363,0 L1131,0 L791,624 L721,481 L982,0 L750,0 L673,142 L602,0 L370,0Z"/></svg></div><div class="mxcopy">© 2026 Maomao Class</div></div></div>
 <style>.mm-bootlogo{width:56px;height:56px;object-fit:contain;animation:mmBootBlink 1.4s ease-in-out infinite}@keyframes mmBootBlink{0%,100%{opacity:1}50%{opacity:.25}}</style>
 <script>try{if(window.__mmDarkBg){var b=document.getElementById("mm-boot");b.style.background=window.__mmDarkBg;b.classList.add("dk")}}catch(e){}</script>
 
