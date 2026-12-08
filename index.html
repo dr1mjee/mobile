@@ -129961,7 +129961,7 @@ function MaoMat_MMShow({ L, onClose }) {
           className: "mm-sh-nav",
           children: [
             c.jsxs("div", { className: "mm-sh-tools", children: [
-              c.jsx("button", { type: "button", className: Te("mm-sh-tool", curOn && "on"), "aria-pressed": curOn, title: "Курсор", "aria-label": "Курсор", onClick: () => setCur(!curOn), children: c.jsx("svg", { viewBox: "0 0 24 24", width: 22, height: 22, fill: "none", stroke: "currentColor", strokeWidth: 1.9, strokeLinejoin: "round", children: c.jsx("path", { d: "M6.8 4.6l11 7.4-5.1 1.1-2.7 5.3z" }) }) }),
+              c.jsx("button", { type: "button", className: Te("mm-sh-tool", curOn && "on"), "aria-pressed": curOn, title: "Курсор", "aria-label": "Курсор", onClick: () => setCur(!curOn), children: c.jsx("svg", { viewBox: "0 0 24 24", width: 22, height: 22, fill: "none", stroke: "currentColor", strokeWidth: 1.9, strokeLinejoin: "round", children: c.jsx("path", { d: "M7.4 4.6l12 8-5.5 1.2-2.9 5.8z" }) }) }),
               c.jsx("button", { type: "button", className: Te("mm-sh-tool", inkOn && "on"), "aria-pressed": inkOn, title: "Кисть", "aria-label": "Кисть", onClick: () => setInkOn(!inkOn), children: c.jsx(MaoMat_IcBrush, {}) }),
               inkOn && c.jsx("button", { type: "button", className: "mm-sh-tool", title: "Отменить штрих", "aria-label": "Отменить штрих", onClick: () => window.dispatchEvent(new Event("mm-ink-undo")), children: c.jsx(MaoMat_IcUndo, {}) }),
               inkOn && c.jsx("button", { type: "button", className: "mm-sh-tool", title: "Стереть всё", "aria-label": "Стереть всё", onClick: () => window.dispatchEvent(new Event("mm-ink-clear")), children: c.jsx("svg", { viewBox: "0 0 24 24", width: 20, height: 20, fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round", children: c.jsx("path", { d: "M6 6l12 12M18 6L6 18" }) }) }),
@@ -135151,6 +135151,15 @@ html:not(.zz):not(.zq):not(.zy):not(.zx):not(.zw) body .mm-layer .mm-bub.mm-bub-
 /* наведение на слово: каждый раз случайный цвет пастели (без белого и серого) */
 (function(){var P=["#DDF3E7","#DFEEFC","#EAE5FD","#FCE8D3","#FBE1E6","#FAF1D3"],last=-1;document.addEventListener("mouseover",function(e){var t=e.target&&e.target.closest&&e.target.closest(".mm-tk,.mm-w");if(!t||t.contains(e.relatedTarget))return;var i;do{i=Math.floor(Math.random()*P.length)}while(i===last);last=i;t.style.setProperty("--hv",P[i])},true)})();
 </script>
+<style id="mm-show4">
+html body .mm-show .mm-sh-tool svg *{stroke-width:1.45!important}
+html body .mm-show .mm-sh-tool,html body .mm-show .mm-sh-btn:not(.mm-sh-btn-go){background:#FFFFFF!important;border:1px solid #D9DDE2!important;box-shadow:0 4px 14px -6px rgba(26,26,26,.22)!important;color:#1A1A1A!important}
+html body .mm-show .mm-sh-tool.on{background:#1A1A1A!important;border-color:#1A1A1A!important;color:#FFFFFF!important}
+html body .mm-show .mm-sh-btn-go{box-shadow:0 4px 14px -6px rgba(26,26,26,.35)!important}
+html body .mm-show .mm-sh-btn svg{stroke-width:1.8}
+html body .mm-show .mm-sh-btn:disabled{opacity:.45!important}
+html body .mm-show .mm-sh-count{font-size:14px!important;font-weight:600;color:#1A1A1A!important;background:#FFFFFF;border:1px solid #D9DDE2;border-radius:16px;padding:6px 12px;box-shadow:0 4px 14px -6px rgba(26,26,26,.18)}
+</style>
 <style id="mob-ui">
 /* Мобильный Maomao Class — мокап mob3: белый фон, крупный заголовок, строки, статус точкой и словом */
 html,body{background:#FFFFFF!important}
