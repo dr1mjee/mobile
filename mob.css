@@ -69,7 +69,7 @@ html:not(.zz):not(.zq):not(.zy) body .mxm .mxm-tab{background:#F5F5F5!important;
 .mb-hero .mb-bk{border:0;width:100%;font:inherit;font-size:16px;font-weight:600}
 .mb-lbl{font-size:13px;font-weight:500;color:#7A7A7A;margin:22px 24px 4px}
 .mb-kv b{text-align:right;max-width:60%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mxm:not(.mxm-pushed) .mxm-main>:first-child:not(.mb-hd):not(.mxm-card){margin-top:calc(env(safe-area-inset-top) + 50px)!important}
+.mxm:not(.mxm-pushed) .mxm-main>:first-child:not(.mb-hd):not(.mb-hd0):not(.mxm-card){margin-top:calc(env(safe-area-inset-top) + 14px)!important}
 /* проверка 8 дек: заголовок «Материалы» как у остальных вкладок; чат ученика на белом фоне */
 html:not(.zz):not(.zq):not(.zy):not(.zx):not(.zw) body .mxm .matbg .lhead h1{font-size:30px!important;font-weight:700!important;letter-spacing:-.025em!important;line-height:1.15!important;color:#111!important}
 html:not(.zz):not(.zq):not(.zy):not(.zx):not(.zw) body .mxm .matbg .lhead{padding-left:24px!important;padding-right:24px!important}
@@ -106,7 +106,7 @@ html:not(.zz):not(.zq):not(.zy):not(.zx):not(.zw) body .mxm .matbg .les .wbres{m
 <style id="mob-ui5">
 /* главная ученика: цветные плитки; меньше пустоты сверху */
 .mb-hd{height:calc(env(safe-area-inset-top) + 52px)!important}
-.mxm:not(.mxm-pushed) .mxm-main>:first-child:not(.mb-hd):not(.mxm-card){margin-top:calc(env(safe-area-inset-top) + 28px)!important}
+.mxm:not(.mxm-pushed) .mxm-main>:first-child:not(.mb-hd):not(.mb-hd0):not(.mxm-card){margin-top:calc(env(safe-area-inset-top) + 14px)!important}
 html:not(.zz):not(.zq):not(.zy):not(.zx):not(.zw) body .mxm .matbg .lhead{padding-top:4px!important}
 .mb-tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 20px 0}
 .mb-tile{display:flex;flex-direction:column;align-items:flex-start;text-align:left;border:0;border-radius:24px;padding:18px 18px 16px;font:inherit;min-height:118px}
@@ -139,4 +139,25 @@ html body .wb .dl span:not(.wbn):not(.who){font-size:22px!important}
 html body .wb .dl .who{font-size:15px!important;font-family:Inter,system-ui,sans-serif!important}
 html body .wb .wbopt.zh,html body .wb .wbchip.zh{padding-bottom:3px!important}
 }
+</style>
+<style id="mob-ui6">
+/* все вкладки начинаются на одной высоте; цвета главной не повторяются */
+.mb-hd0{height:calc(env(safe-area-inset-top) + 14px);margin-top:0!important}
+.mxm:not(.mxm-pushed) .mxm-main>:first-child:not(.mb-hd):not(.mb-hd0):not(.mxm-card){margin-top:calc(env(safe-area-inset-top) + 14px)!important}
+html:not(.zz):not(.zq):not(.zy):not(.zx):not(.zw) body .mxm .matbg .lhead{padding-top:3px!important}
+.mb-ti .mb-tt .mb-rb{flex:none}
+.mb-tile.yel{background:#FFF1C2}.mb-tile.yel span,.mb-tile.yel small{color:#7A5A00}
+.mb-chatc.pink{background:#FCE4EC}.mb-chatc.pink small{color:#8A3D57}.mb-chatc.pink .av{background:#FFFFFF;color:#8A3D57}
+.mb-me{background:#EAE5FD!important}.mb-me small{color:#43358A!important}
+</style>
+<style id="mob-ui7">
+/* урок в расписании ученика: цвет по статусу, блок учебника голубой */
+html body .mxm .mxfl-hero.st-done,html body .mxm .mxfl-hero.st-unmarked{background:#DDF3E7!important}
+html body .mxm .mxfl-hero.st-done .t,html body .mxm .mxfl-hero.st-done .m,html body .mxm .mxfl-hero.st-unmarked .t,html body .mxm .mxfl-hero.st-unmarked .m{color:#1E5A3D!important}
+html body .mxm .mxfl-hero.st-planned,html body .mxm .mxfl-hero.st-live{background:#EAE5FD!important}
+html body .mxm .mxfl-hero.st-planned .t,html body .mxm .mxfl-hero.st-planned .m,html body .mxm .mxfl-hero.st-live .t,html body .mxm .mxfl-hero.st-live .m{color:#43358A!important}
+html body .mxm .mxfl-hero.st-missed{background:#FCE8D3!important}
+html body .mxm .mxfl-hero.st-missed .t,html body .mxm .mxfl-hero.st-missed .m{color:#7A4716!important}
+html body .mxm .mxfl-pb>div>div{background:#DFEEFC!important;border:0!important;border-radius:24px!important;padding:18px 20px!important;margin:10px 0 0!important}
+html body .mxm .mxfl-pb .text-black\/50,html body .mxm .mxfl-pb .text-black\/40{color:#1F4E78!important}
 </style>
