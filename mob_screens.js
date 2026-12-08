@@ -120,16 +120,27 @@ function MBSToday({ onAvatar, openChat }) {
   const wbD = MXFwb(n), wbCur = MXWBcur(n), wbNow = wbCur && !(wbD.data || []).some((x) => x.key === wbCur.key && x.studentId === n.child.id) ? wbCur : null;
   const tname = (n.settings.name || "").trim() || "Преподаватель";
   const when = (o) => o.date === t ? "Сегодня, " + o.time : o.date === st(t, 1) ? "Завтра, " + o.time : MX.WDL[MX.wd(o.date)] + ", " + o.time;
+  const first = String((n.child && n.child.name) || n.user.displayName || "").trim().split(/\s+/)[0];
+  const tb = ["mm_hy2", "mm_hy1"].find((id) => (n.child.books || []).includes(id) && MaoMat_reach(n.lessons, n.child.id, id, n.child));
+  const tbR = tb ? MaoMat_reach(n.lessons, n.child.id, tb, n.child) : 0, tbL = tb ? MaoMat_lessonName(MaoMat_tb(tb), tbR) : null;
+  const last = (n.messages || []).slice().sort((a, b) => (a.at || 0) - (b.at || 0)).pop();
+  const openWB = () => nav.push({ render: () => H.createElement(MXWBLesson, { L: wbNow.L, d: wbNow.d, onBack: () => nav.pop(), onSubmit: (res) => MXWBsubmit(n, wbNow.L, res) }) });
   return H.createElement(H.Fragment, null,
-    H.createElement(MBHead, { onProfile: onAvatar }),
-    H.createElement(MBTitle, { t: "Сегодня", sub: MX.WDL[MX.wd(t)] + ", " + d.getDate() + " " + MX.MON[d.getMonth()] }),
+    H.createElement(MBHead, { onProfile: onAvatar, photo: n.child && n.child.photo }),
+    H.createElement(MBTitle, { t: first ? "Привет, " + first + "!" : "Сегодня", sub: MX.WDL[MX.wd(t)] + ", " + d.getDate() + " " + MX.MON[d.getMonth()] }),
     next ? H.createElement("div", { className: "mb-hero lav" }, H.createElement("span", null, "Следующий урок"), H.createElement("b", null, when(next)), H.createElement("small", null, tname, " · ", MBmin(next), next.date !== t ? " · " + MX.dl(next.date) : ""),
       next.meetUrl ? H.createElement("a", { className: "mb-bk", href: next.meetUrl, target: "_blank", rel: "noopener" }, "Открыть VooV") : null)
-      : H.createElement("div", { className: "mb-hero" }, H.createElement("span", null, "Следующий урок"), H.createElement("b", { className: "sm" }, "Ещё не назначен")),
-    H.createElement("div", { className: "mb-list mb-gap" },
-      wbNow ? H.createElement(MBRow, { name: "Тетрадь · урок " + wbNow.L.num, sub: wbNow.L.titleRu, arrow: 1, onClick: () => nav.push({ render: () => H.createElement(MXWBLesson, { L: wbNow.L, d: wbNow.d, onBack: () => nav.pop(), onSubmit: (res) => MXWBsubmit(n, wbNow.L, res) }) }) }) : null,
-      H.createElement(MBRow, { name: "Оплата", sub: sum ? MBlw(waits.length) : "Долгов нет", right: sum ? H.createElement("b", { className: "mb-r" }, MX.rub(sum)) : null, arrow: 1, onClick: () => nav.setTab("pay") }),
-      H.createElement(MBRow, { name: "Чат", sub: tname, right: n.unread ? H.createElement("em", { className: "mb-badge" }, n.unread) : null, arrow: 1, onClick: openChat })));
+      : H.createElement("div", { className: "mb-hero lav" }, H.createElement("span", null, "Следующий урок"), H.createElement("b", { className: "sm" }, "Ещё не назначен"), H.createElement("small", null, "Преподаватель добавит урок в расписание")),
+    H.createElement("div", { className: "mb-tiles" },
+      H.createElement("button", { className: "mb-tile " + (wbNow ? "mint" : "sky"), onClick: wbNow ? openWB : () => nav.setTab("materials") },
+        H.createElement("span", null, "Тетрадь"), H.createElement("b", null, wbNow ? "Урок " + wbNow.L.num : "Всё сдано"), H.createElement("small", null, wbNow ? "Выполнить" : "заданий нет")),
+      H.createElement("button", { className: "mb-tile " + (sum ? "peach" : "mint"), onClick: () => nav.setTab("pay") },
+        H.createElement("span", null, "Оплата"), H.createElement("b", null, sum ? MX.rub(sum) : "Оплачено"), H.createElement("small", null, sum ? MBlw(waits.length) : "долгов нет"))),
+    tb ? H.createElement("button", { className: "mb-tile wide sky", onClick: () => nav.setTab("materials") }, H.createElement("span", null, MXname("b", tb).replace("Maomao Chinese ", "")), H.createElement("b", null, tbL.label === "Повторение" ? "Повторение" : tbL.label + (tbL.ru ? " · " + tbL.ru : "")), H.createElement("small", null, "открыто уроков: " + tbR)) : null,
+    H.createElement("button", { className: "mb-chatc", onClick: openChat },
+      H.createElement("span", { className: "av" }, n.settings.photo ? H.createElement("img", { src: n.settings.photo, alt: "" }) : MXini(tname)),
+      H.createElement("span", { className: "tx" }, H.createElement("b", null, tname), H.createElement("small", null, last ? (last.from === "teacher" ? "" : "Вы: ") + (last.text || "фото") : "Написать преподавателю")),
+      n.unread ? H.createElement("em", { className: "mb-badge" }, n.unread) : H.createElement("span", { className: "mb-ch" }, "›")));
 }
 function MBSSchedule() {
   const n = bs(), nav = vn(), t = yt();
@@ -181,7 +192,7 @@ function MBSProfile({ onBack }) {
   return Dc.createPortal(H.createElement("div", { className: "mb-layer mmx mxm" },
     H.createElement(MBHead, { onBack }),
     H.createElement(MBTitle, { t: "Профиль" }),
-    H.createElement("div", { className: "mb-me" }, H.createElement("span", { className: "av" }, n.child && n.child.photo ? H.createElement("img", { src: n.child.photo, alt: "" }) : H.createElement("span", { dangerouslySetInnerHTML: { __html: MB_PERSON } })),
+    H.createElement("div", { className: "mb-me" }, H.createElement("span", { className: "avp" }, c.jsx(rx, { label: who, src: n.child && n.child.photo, size: 56, onPick: (m) => yD(n.child.id, m), onRemove: () => yD(n.child.id, null) })),
       H.createElement("span", { style: { minWidth: 0 } }, H.createElement("b", null, who), H.createElement("small", null, n.user.email))),
     n.kids.length > 1 ? H.createElement(H.Fragment, null, H.createElement("div", { className: "mb-lbl" }, "Кабинеты"), H.createElement("div", { className: "mb-list" }, n.kids.map((k) => H.createElement(MBKV, { key: k.id, k: k.name, v: k.id === n.child.id ? "Открыт" : "", onClick: () => { n.setChildId(k.id); onBack(); } })))) : null,
     tn ? H.createElement(H.Fragment, null, H.createElement("div", { className: "mb-lbl" }, "Преподаватель"), H.createElement("div", { className: "mb-list" }, H.createElement(MBKV, { k: "Имя", v: tn }))) : null,
