@@ -23,7 +23,7 @@ s = s.replace('<script id="mm-mobile-redirect">', '<script id="mm-mobile-redirec
 css = '''<style id="mob-css">
 /* Мобильный Maomao Class: стиль приложения Маомао — фон «Туман», белые карточки */
 html,body{background:#F2F2F2!important}
-html:not(.zz):not(.zq):not(.zy) body .mmx.mxm{background:#F2F2F2!important}\nhtml:not(.zz):not(.zq):not(.zy) body,html:not(.zz):not(.zq):not(.zy) body .mm-fog,html:not(.zz):not(.zq):not(.zy) body .fixed.inset-0:has(> .mm-fog),html:not(.zz):not(.zq):not(.zy) body #root{background:#F2F2F2!important}\nhtml:not(.zz):not(.zq):not(.zy) body .mxm .matbg{background:transparent!important}
+html:not(.zz):not(.zq):not(.zy) body .mmx.mxm{background:#F2F2F2!important}\nhtml:not(.zz):not(.zq):not(.zy) body,html:not(.zz):not(.zq):not(.zy) body .mm-fog,html:not(.zz):not(.zq):not(.zy) body .fixed.inset-0:has(> .mm-fog),html:not(.zz):not(.zq):not(.zy) body #root{background:#F2F2F2!important}\nhtml:not(.zz):not(.zq):not(.zy) body .mxm .matbg{background:transparent!important}\nhtml:not(.zz):not(.zq):not(.zy) body .app-shell:not(:has(.mmx)),html:not(.zz):not(.zq):not(.zy) body .mm-stage{background:#F2F2F2!important;background-image:none!important}
 html:not(.zz):not(.zq):not(.zy) body .mxm .mxm-tab{background:#FFFFFF!important;box-shadow:0 8px 28px -12px rgba(26,26,26,.28)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 @media (min-width:600px){html:not(.zz) body .mmx.mxm{max-width:480px;margin:0 auto;left:0;right:0;box-shadow:0 0 0 1px rgba(26,26,26,.06)}}
 </style>
