@@ -70,4 +70,10 @@ html:not(.zz):not(.zq):not(.zy) body .mxm .mxm-tab{background:#F5F5F5!important;
 .mb-lbl{font-size:13px;font-weight:500;color:#7A7A7A;margin:22px 24px 4px}
 .mb-kv b{text-align:right;max-width:60%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mxm:not(.mxm-pushed) .mxm-main>:first-child:not(.mb-hd):not(.mxm-card){margin-top:calc(env(safe-area-inset-top) + 50px)!important}
+/* проверка 8 дек: заголовок «Материалы» как у остальных вкладок; чат ученика на белом фоне */
+html:not(.zz):not(.zq):not(.zy):not(.zx):not(.zw) body .mxm .matbg .lhead h1{font-size:30px!important;font-weight:700!important;letter-spacing:-.025em!important;line-height:1.15!important;color:#111!important}
+html:not(.zz):not(.zq):not(.zy):not(.zx):not(.zw) body .mxm .matbg .lhead{padding-left:24px!important;padding-right:24px!important}
+html:not(.zz):not(.zq):not(.zy):not(.zx):not(.zw) body .mxm .mxf-chathd .av{background:#F2F2F2!important}
+html:not(.zz):not(.zq):not(.zy):not(.zx):not(.zw) body .mxm .mxf-chattab .bg-\[\#F5F5F5\]{background:#F2F2F2!important}
 </style>
+

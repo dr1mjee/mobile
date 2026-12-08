@@ -75,7 +75,7 @@ function MBTSchedule({ open }) {
 function MBTChat({ open }) {
   const n = Kt();
   const [sel, setSel] = H.useState(null), [add, setAdd] = H.useState(false);
-  if (sel) return H.createElement("div", { className: "mxm-card" }, H.createElement(MBHead, { onBack: () => setSel(null) }), H.createElement(MXStudent, { key: sel, id: sel, open }));
+  if (sel) return H.createElement("div", { className: "mxm-card" }, H.createElement(MBHead, { onBack: () => setSel(null) }), H.createElement(MXStudent, { key: sel, id: sel, open, tab0: "chat" }));
   const msgs = n.messages || [];
   const last = {};
   msgs.forEach((m) => { if (!last[m.studentId] || (m.at || 0) > (last[m.studentId].at || 0)) last[m.studentId] = m; });
@@ -100,6 +100,7 @@ function MBTIncome() {
   const M = months[mi], cm = mi === months.length - 1, E = E1(M);
   const F = cm ? n.earnings(t, iso(new Date(M.getFullYear(), M.getMonth() + 1, 0))) : null;
   const P = mi > 0 ? months[mi - 1] : null;
+  const waitAll = cm ? n.earnings(MMpayFrom(n), t).waitSum : 0;
   if (MXMoney.hidden) return H.createElement(H.Fragment, null, H.createElement(MBHead, null), H.createElement(MBTitle, { t: "Доход" }), H.createElement("button", { className: "mb-big st", onClick: () => MXMoney.set(false) }, "Показать суммы"));
   return H.createElement(H.Fragment, null,
     H.createElement(MBHead, null),
@@ -107,7 +108,7 @@ function MBTIncome() {
     pick ? H.createElement(MXMonthWheel, { list: months, value: mi, onPick: (i) => { setMi(i); setPick(false); }, onClose: () => setPick(false) }) : null,
     H.createElement("div", { className: "mb-hero mint" }, H.createElement("span", null, "Получено"), H.createElement("b", null, MX.rub(E.sum)), H.createElement("small", null, MBlw(E.n))),
     H.createElement("div", { className: "mb-list mb-gap" },
-      H.createElement(MBKV, { k: "Ждёт оплаты", v: MX.rub(E.waitSum || 0), c: E.waitSum ? "#C07A2C" : null }),
+      cm ? H.createElement(MBKV, { k: "Ждёт оплаты", v: MX.rub(waitAll || 0), c: waitAll ? "#C07A2C" : null }) : H.createElement(MBKV, { k: "Не оплачено", v: MX.rub(E.waitSum || 0), c: E.waitSum ? "#C07A2C" : null }),
       F ? H.createElement(MBKV, { k: "Ещё до конца месяца", v: MX.rub(F.aheadSum || 0) }) : null,
       P ? H.createElement(MBKV, { k: MX.MONN[P.getMonth()], v: MX.rub(E1(P).sum), onClick: () => setMi(mi - 1) }) : null));
 }
