@@ -161,3 +161,25 @@ html body .mxm .mxfl-hero.st-missed .t,html body .mxm .mxfl-hero.st-missed .m{co
 html body .mxm .mxfl-pb>div>div{background:#DFEEFC!important;border:0!important;border-radius:24px!important;padding:18px 20px!important;margin:10px 0 0!important}
 html body .mxm .mxfl-pb .text-black\/50,html body .mxm .mxfl-pb .text-black\/40{color:#1F4E78!important}
 </style>
+<style id="mob-ui8">
+/* стандартная карточка ученика: везде одна сетка, один размер, свой цвет */
+.mb-cards{display:flex;flex-direction:column;gap:10px;margin:8px 20px 0}
+.mb-card{display:flex;align-items:center;gap:14px;width:100%;min-height:88px;padding:16px 20px;border:0;border-radius:24px;background:#F5F5F5;font:inherit;text-align:left;color:#111;text-decoration:none}
+.mb-card .tx{flex:1;min-width:0;display:flex;flex-direction:column}
+.mb-card .lb{font-size:13.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mb-card b{font-size:20px;font-weight:700;letter-spacing:-.015em;line-height:1.25;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mb-card small{font-size:14px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mb-card .ar{font-size:22px;opacity:.45;flex:none}
+.mb-card .mb-st{flex:none}
+.mb-card.lav{background:#EAE5FD}.mb-card.lav .lb,.mb-card.lav small,.mb-card.lav .ar{color:#43358A}
+.mb-card.yel{background:#FFF1C2}.mb-card.yel .lb,.mb-card.yel small,.mb-card.yel .ar{color:#7A5A00}
+.mb-card.sky{background:#DFEEFC}.mb-card.sky .lb,.mb-card.sky small,.mb-card.sky .ar{color:#1F4E78}
+.mb-card.mint{background:#DDF3E7}.mb-card.mint .lb,.mb-card.mint small,.mb-card.mint .ar{color:#1E5A3D}
+.mb-card.peach{background:#FCE8D3}.mb-card.peach .lb,.mb-card.peach small,.mb-card.peach .ar{color:#7A4716}
+.mb-card.pink{background:#FCE4EC}.mb-card.pink .lb,.mb-card.pink small,.mb-card.pink .ar{color:#8A3D57}
+.mb-card.grey .lb,.mb-card.grey small{color:#7A7A7A}
+.mb-card.mb-none{min-height:88px;justify-content:center;text-align:center}
+.mb-card.mb-none .tx{align-items:center}
+.mb-go{flex:none;height:38px;padding:0 16px;border-radius:19px;background:#111;color:#fff!important;font-size:14px;font-weight:600;display:grid;place-items:center;text-decoration:none}
+.mb-badge{flex:none}
+</style>
