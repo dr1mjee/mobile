@@ -183,3 +183,25 @@ html body .mxm .mxfl-pb .text-black\/50,html body .mxm .mxfl-pb .text-black\/40{
 .mb-go{flex:none;height:38px;padding:0 16px;border-radius:19px;background:#111;color:#fff!important;font-size:14px;font-weight:600;display:grid;place-items:center;text-decoration:none}
 .mb-badge{flex:none}
 </style>
+<style id="mob-ui9">
+/* главная ученика — один виджет урока; уведомления — значки на вкладках */
+.mb-wid{display:flex;flex-direction:column;align-items:flex-start;gap:2px;margin:12px 20px 0;width:calc(100% - 40px);padding:24px 24px 22px;border:0;border-radius:28px;background:#EAE5FD;font:inherit;text-align:left;color:#111}
+.mb-wid.today{background:linear-gradient(160deg,#E4DEFC 0%,#DFEEFC 100%)}
+.mb-wid .lb{font-size:15px;font-weight:600;color:#43358A}
+.mb-wid b{font-size:44px;font-weight:700;letter-spacing:-.035em;line-height:1.1;margin-top:8px}
+.mb-wid b.sm{font-size:28px}
+.mb-wid .tp{font-size:18px;font-weight:600;margin-top:10px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mb-wid .who{font-size:14.5px;color:#43358A;margin-top:2px}
+.mb-wid .mb-bk{align-self:stretch;margin-top:18px}
+.mb-wid.none{background:#F5F5F5}.mb-wid.none .lb,.mb-wid.none .who{color:#7A7A7A}
+/* статус в цветных карточках — в тон карточке, без серого */
+.mb-card.lav .mb-st{color:#43358A!important}.mb-card.lav .mb-st i{background:#43358A!important}
+.mb-card.sky .mb-st{color:#1F4E78!important}.mb-card.sky .mb-st i{background:#1F4E78!important}
+.mb-card.mint .mb-st{color:#1E5A3D!important}.mb-card.mint .mb-st i{background:#3E9A6B!important}
+.mb-card.peach .mb-st{color:#7A4716!important}.mb-card.peach .mb-st i{background:#C07A2C!important}
+/* тетрадь: выполнено — зелёным, задано — жёлтым */
+html:not(.zz):not(.zq):not(.zy):not(.zx):not(.zw) body .mxm .matbg .les.done{background:#DDF3E7!important;color:#111!important}
+html:not(.zz):not(.zq):not(.zy):not(.zx):not(.zw) body .mxm .matbg .les.done .wbres{color:#1E5A3D!important}
+html:not(.zz):not(.zq):not(.zy):not(.zx):not(.zw) body .mxm .matbg .les.now{background:#FFF1C2!important}
+html:not(.zz):not(.zq):not(.zy):not(.zx):not(.zw) body .mxm .matbg .les.now .wbres{color:#7A5A00!important}
+</style>

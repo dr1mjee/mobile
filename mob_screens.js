@@ -126,26 +126,21 @@ function MBlessonTitle(o) { return String((o.items[0] && o.items[0].topic) || "�
 function MBSToday({ onAvatar, openChat }) {
   const n = bs(), nav = vn(), t = yt(), nm = sn($i()), d = MX.d(t);
   const next = sa(n.range(t, st(t, 60))).filter((o) => ma(o) !== "moved" && MX.state(o) !== "cancelled" && (o.date > t || sn(o.time) + (o.duration || 45) > nm))[0];
-  const waits = MXFwaits(n), sum = waits.reduce((a, l) => a + wE(n.child, l), 0);
-  const wbD = MXFwb(n), wbCur = MXWBcur(n), wbNow = wbCur && !(wbD.data || []).some((x) => x.key === wbCur.key && x.studentId === n.child.id) ? wbCur : null;
   const tname = (n.settings.name || "").trim() || "Преподаватель";
-  const when = (o) => (o.date === t ? "Сегодня" : o.date === st(t, 1) ? "Завтра" : MX.WDL[MX.wd(o.date)] + ", " + MX.dl(o.date)) + " в " + o.time;
   const first = String((n.child && n.child.name) || n.user.displayName || "").trim().split(/\s+/)[0];
-  const tb = ["mm_hy2", "mm_hy1"].find((id) => (n.child.books || []).includes(id) && MaoMat_reach(n.lessons, n.child.id, id, n.child));
-  const tbR = tb ? MaoMat_reach(n.lessons, n.child.id, tb, n.child) : 0, tbL = tb ? MaoMat_lessonName(MaoMat_tb(tb), tbR) : null;
-  const last = (n.messages || []).slice().sort((a, b) => (a.at || 0) - (b.at || 0)).pop();
-  const openWB = () => nav.push({ render: () => H.createElement(MXWBLesson, { L: wbNow.L, d: wbNow.d, onBack: () => nav.pop(), onSubmit: (res) => MXWBsubmit(n, wbNow.L, res) }) });
-  const hwCom = wbNow && wbNow.hw && n.child.wbHw && n.child.wbHw.comment;
+  const today = next && next.date === t;
+  const dayW = next ? (today ? "Сегодня" : next.date === st(t, 1) ? "Завтра" : MX.WDL[MX.wd(next.date)] + ", " + MX.dl(next.date)) : "";
+  const live = next && MX.state(next) === "live";
   return H.createElement(H.Fragment, null,
     H.createElement(MBHead, null),
     H.createElement(MBTitle, { t: first ? "Привет, " + first + "!" : "Сегодня", sub: MX.WDL[MX.wd(t)] + ", " + d.getDate() + " " + MX.MON[d.getMonth()], right: H.createElement("button", { className: "mb-rb", "aria-label": "Профиль", onClick: onAvatar }, n.child && n.child.photo ? H.createElement("img", { src: n.child.photo, alt: "" }) : H.createElement("span", { dangerouslySetInnerHTML: { __html: MB_PERSON } })) }),
-    H.createElement("div", { className: "mb-cards" },
-      H.createElement(MBCard, { cls: "lav", label: "Следующий урок", value: next ? when(next) : "Пока не назначен", sub: next ? MBlessonTitle(next) + " · " + MBmin(next) : "Преподаватель добавит урок в расписание", onClick: next ? () => nav.push({ render: () => H.createElement(MXFLesson, { o: next }) }) : null,
-        right: next && next.meetUrl ? H.createElement("a", { className: "mb-go", href: next.meetUrl, target: "_blank", rel: "noopener", onClick: (e) => e.stopPropagation() }, "VooV") : null }),
-      H.createElement(MBCard, { cls: "yel", label: "Домашнее задание", value: wbNow ? "Тетрадь · урок " + wbNow.L.num : "Всё сделано", sub: wbNow ? hwCom || wbNow.L.titleRu : "Новых заданий нет", onClick: wbNow ? openWB : null }),
-      tb ? H.createElement(MBCard, { cls: "sky", label: "Учебник · " + MaoMat_tb(tb).title, value: tbL.label === "Повторение" ? "Повторение" : tbL.label, sub: tbL.label === "Повторение" ? tbL.ru : tbL.ru, onClick: () => nav.setTab("materials") }) : null,
-      H.createElement(MBCard, { cls: sum ? "peach" : "mint", label: "Оплата", value: sum ? MX.rub(sum) : "Всё оплачено", sub: sum ? "к оплате за " + MBlw(waits.length) : "Долгов нет", onClick: () => nav.setTab("pay") }),
-      H.createElement(MBCard, { cls: "pink", label: "Преподаватель", value: tname, sub: last ? (last.from === "teacher" ? "" : "Вы: ") + (last.text || "фото") : "Написать в чат", onClick: openChat, right: n.unread ? H.createElement("em", { className: "mb-badge" }, n.unread) : null })));
+    next ? H.createElement("button", { className: "mb-wid" + (today ? " today" : ""), onClick: () => nav.push({ render: () => H.createElement(MXFLesson, { o: next }) }) },
+        H.createElement("span", { className: "lb" }, live ? "Урок идёт сейчас" : today ? "Сегодня урок" : "Следующий урок · " + dayW),
+        H.createElement("b", null, next.time, "–", zi(next.time, next.duration || 45)),
+        H.createElement("span", { className: "tp" }, MBlessonTitle(next)),
+        H.createElement("span", { className: "who" }, tname + " · " + MBmin(next)),
+        next.meetUrl ? H.createElement("a", { className: "mb-bk", href: next.meetUrl, target: "_blank", rel: "noopener", onClick: (e) => e.stopPropagation() }, "Открыть VooV") : null)
+      : H.createElement("div", { className: "mb-wid none" }, H.createElement("span", { className: "lb" }, "Уроков пока нет"), H.createElement("b", { className: "sm" }, "Отдыхаем"), H.createElement("span", { className: "who" }, "Преподаватель добавит урок в расписание")));
 }
 function MBSSchedule() {
   const n = bs(), nav = vn(), t = yt();
