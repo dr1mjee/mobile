@@ -4176,7 +4176,17 @@ function MaoMat_SeqPlayer({ lines, k }) {
     let raf;
     const f = () => {
       const s2 = st.current;
-      if (s2.i >= 0) setPos(Math.min(off[s2.i] + d[s2.i] + GAP, off[s2.i] + (performance.now() - s2.t) / 1000));
+      if (s2.i >= 0) {
+        let v;
+        if (s2.file) {
+          /* позиция берётся из самой записи — полоска едет плавно, без скачков на загрузке */
+          const au = MaoMat_audio;
+          if (au && !au.paused && !au.ended) { s2.played = !0; s2.endT = 0; v = off[s2.i] + Math.min(d[s2.i], au.currentTime); }
+          else if (!s2.played) v = off[s2.i] + (s2.o || 0);
+          else { if (!s2.endT) s2.endT = performance.now(); v = off[s2.i] + d[s2.i] + Math.min(GAP, (performance.now() - s2.endT) / 1000); }
+        } else v = Math.min(off[s2.i] + d[s2.i] + GAP, off[s2.i] + (performance.now() - s2.t) / 1000);
+        setPos(v);
+      }
       raf = requestAnimationFrame(f);
     };
     raf = requestAnimationFrame(f);
@@ -4189,11 +4199,11 @@ function MaoMat_SeqPlayer({ lines, k }) {
     const step = (ii, o) => {
       if (my !== MaoMat_seqRun) return;
       if (ii >= lines.length) { st.current.i = -1; setP(-1); setPos(0); return; }
-      st.current = { i: ii, t: performance.now() - (o || 0) * 1000 };
-      setPos(off[ii] + (o || 0)); setP(ii);
-      const nx = () => setTimeout(() => step(ii + 1, 0), GAP * 1000);
       let who = null, text = lines[ii];
       if (typeof text === "string" && text.indexOf("\u2063") > 0) { const q = text.split("\u2063"); who = q[0]; text = q.slice(1).join(""); }
+      st.current = { i: ii, o: o || 0, t: performance.now() - (o || 0) * 1000, file: !MaoMat_muted() && !MaoMat_clipFor(text) && !!MM_file(text, who), played: !1, endT: 0 };
+      setPos(off[ii] + (o || 0)); setP(ii);
+      const nx = () => setTimeout(() => step(ii + 1, 0), GAP * 1000);
       const f = o > 0.15 && !MaoMat_muted() ? MM_file(text, who) : null;
       if (f) MaoMat_playClip([f, o, 0], k + "~:" + ii, nx);
       else MaoMat_speak(lines[ii], k + "~:" + ii, nx);
@@ -135191,6 +135201,15 @@ html body .mm-sh-cover .mm-sh-kick{padding-left:.14em}
 <style id="mm-show7">
 html body .mm-show .mm-sh-bar{top:30px!important;background:none!important}
 html body .mmx .mxls-head h1{margin-left:4px}
+</style>
+<style id="mm-player-smooth">html body .mm-player-fill{transition:none!important}</style>
+<style id="mm-live">
+/* 8 дек: урок, который идёт сейчас, — в пастели (голубой с рамкой), не чёрный */
+html:not(.zz):not(.zq):not(.zy):not(.zx) body .mmx .ev.st-live{--c:#DFEEFC;background:#DFEEFC!important;box-shadow:inset 0 0 0 2px #7FB6E8!important}
+html:not(.zz):not(.zq):not(.zy):not(.zx) body .mmx .ev.st-live b{color:#1A1A1A!important}
+html:not(.zz):not(.zq):not(.zy):not(.zx) body .mmx .ev.st-live span{color:#1F4E78!important}
+html:not(.zz):not(.zq):not(.zy):not(.zx) body .mxm .mxm-les.st-live{background:#DFEEFC!important;box-shadow:inset 0 0 0 2px #7FB6E8!important}
+html:not(.zz):not(.zq):not(.zy):not(.zx) body .mxfl-hero.st-live{background:#DFEEFC!important}
 </style>
 <style id="mob-ui">
 /* Мобильный Maomao Class — мокап mob3: белый фон, крупный заголовок, строки, статус точкой и словом */
