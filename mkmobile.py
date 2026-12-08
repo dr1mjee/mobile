@@ -31,6 +31,11 @@ rep('else if (tab === "schedule") view = H.createElement(MXFSchedule, null);', '
 rep('else if (tab === "pay") view = H.createElement(MXFPay, null);', 'else if (tab === "pay") view = H.createElement(MBSPay, null);')
 rep('else view = H.createElement(MXFHome, { onAvatar: () => setProf(true), openChat });', 'else view = H.createElement(MBSToday, { onAvatar: () => setProf(true), openChat });')
 rep('</head>', css + '</head>')
+# в шапке книги — коротко: Textbook 1 / Workbook 1
+rep('H.createElement("h1", null, MXname("b", tb))', 'H.createElement("h1", null, MXname("b", tb).replace("Maomao Chinese ", ""))')
+rep('H.createElement("h1", null, MXname("w", tb))', 'H.createElement("h1", null, MXname("w", tb).replace("Maomao Chinese ", ""))')
+# профиль ученика — свой экран
+rep('prof ? c.jsx(p4, { onClose: () => setProf(false) }) : null);', 'prof ? H.createElement(MBSProfile, { onBack: () => setProf(false) }) : null);')
 # верх телефона и фон загрузки — «Туман»
 s = s.replace('"#D4E1E3"', '"#FFFFFF"').replace(':"#DDDDDD"', ':"#FFFFFF"')
 s = s.replace('<meta name="theme-color" content="#DDDDDD" />', '<meta name="theme-color" content="#FFFFFF" />')

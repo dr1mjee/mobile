@@ -174,3 +174,17 @@ function MBSPay() {
     mine.length ? H.createElement("div", { className: "mb-lbl" }, "История") : null,
     mine.length ? H.createElement("div", { className: "mb-list" }, mine.slice(0, 12).map((c2) => H.createElement(MBRow, { key: c2.id || c2.at, name: MX.rub(c2.amount || 0), sub: fmtAt(c2), right: H.createElement("span", { className: "mb-st", style: { color: (ST[c2.status] || ST.pending)[1] } }, H.createElement("i", { style: { background: (ST[c2.status] || ST.pending)[1] } }), (ST[c2.status] || ST.pending)[0]) }))) : null);
 }
+
+/* профиль ученика: свой экран (вместо нижней панели) */
+function MBSProfile({ onBack }) {
+  const n = bs(), who = n.user.displayName || n.user.email, tn = (n.settings.name || "").trim();
+  return Dc.createPortal(H.createElement("div", { className: "mb-layer mmx mxm" },
+    H.createElement(MBHead, { onBack }),
+    H.createElement(MBTitle, { t: "Профиль" }),
+    H.createElement("div", { className: "mb-me" }, H.createElement("span", { className: "av" }, n.child && n.child.photo ? H.createElement("img", { src: n.child.photo, alt: "" }) : H.createElement("span", { dangerouslySetInnerHTML: { __html: MB_PERSON } })),
+      H.createElement("span", { style: { minWidth: 0 } }, H.createElement("b", null, who), H.createElement("small", null, n.user.email))),
+    n.kids.length > 1 ? H.createElement(H.Fragment, null, H.createElement("div", { className: "mb-lbl" }, "Кабинеты"), H.createElement("div", { className: "mb-list" }, n.kids.map((k) => H.createElement(MBKV, { key: k.id, k: k.name, v: k.id === n.child.id ? "Открыт" : "", onClick: () => { n.setChildId(k.id); onBack(); } })))) : null,
+    tn ? H.createElement(H.Fragment, null, H.createElement("div", { className: "mb-lbl" }, "Преподаватель"), H.createElement("div", { className: "mb-list" }, H.createElement(MBKV, { k: "Имя", v: tn }))) : null,
+    H.createElement("div", { className: "mb-lbl" }, "Аккаунт"),
+    H.createElement("div", { className: "mb-list" }, H.createElement("button", { className: "mb-ln mb-out", onClick: () => Jp(wr) }, "Выйти из аккаунта"))), Ac());
+}

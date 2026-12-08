@@ -77,3 +77,29 @@ html:not(.zz):not(.zq):not(.zy):not(.zx):not(.zw) body .mxm .mxf-chathd .av{back
 html:not(.zz):not(.zq):not(.zy):not(.zx):not(.zw) body .mxm .mxf-chattab .bg-\[\#F5F5F5\]{background:#F2F2F2!important}
 </style>
 
+<style id="mob-ui3">
+/* 8 дек, вечер: полка и книга ровно по краю заголовка (24 px), название книги в одну строку */
+html:not(.zz):not(.zq):not(.zy):not(.zx):not(.zw) body .mxm .matbg .lvls{padding-left:24px!important;padding-right:24px!important}
+html:not(.zz):not(.zq):not(.zy):not(.zx):not(.zw) body .mxm .matbg .lessons{padding-left:24px!important;padding-right:24px!important}
+html:not(.zz):not(.zq):not(.zy):not(.zx):not(.zw) body .mxm .matbg .lhead:has(.iconbtn){display:flex!important;align-items:center!important;gap:12px!important;min-height:0!important}
+html:not(.zz):not(.zq):not(.zy):not(.zx):not(.zw) body .mxm .matbg .lhead:has(.iconbtn) h1{font-size:24px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;min-width:0!important;flex:1!important}
+html:not(.zz):not(.zq):not(.zy):not(.zx):not(.zw) body .mxm .matbg .lhead .iconbtn{flex:none!important;background:#F1F1F1!important}
+/* профиль ученика — отдельный экран, без выезжающей снизу панели */
+.mb-layer{position:fixed;inset:0;z-index:40;background:#FFFFFF;overflow-y:auto;animation:mbIn .22s ease-out}
+@keyframes mbIn{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
+.mb-me{display:flex;align-items:center;gap:14px;margin:6px 20px 0;padding:18px 20px;border-radius:24px;background:#F5F5F5}
+.mb-me .av{width:52px;height:52px;border-radius:50%;background:#FFFFFF;display:grid;place-items:center;color:#7A7A7A;overflow:hidden;flex:none}
+.mb-me .av img{width:100%;height:100%;object-fit:cover}
+.mb-me b{display:block;font-size:18px;font-weight:600;color:#111;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mb-me small{display:block;font-size:14px;color:#7A7A7A;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mb-out{color:#C9566D!important;font-size:17px;font-weight:600;min-height:62px}
+</style>
+<style id="mob-ui4">
+html:not(.zz):not(.zq):not(.zy):not(.zx):not(.zw) body .mxm .matbg .lessons{display:flex!important;flex-direction:column!important;gap:8px!important;grid-auto-rows:auto!important}
+html:not(.zz):not(.zq):not(.zy):not(.zx):not(.zw) body .mxm .matbg .les{min-height:66px!important;height:auto!important;padding:12px 64px 12px 20px!important;border-radius:20px!important;background:#F5F5F5!important;border:0!important;box-shadow:none!important;font-size:16px!important}
+html:not(.zz):not(.zq):not(.zy):not(.zx):not(.zw) body .mxm .matbg .les.shut{background:#FAFAFA!important;color:#B0B0B0!important}
+html:not(.zz):not(.zq):not(.zy):not(.zx):not(.zw) body .mxm .matbg .les .nb{font-size:24px!important;right:20px!important;color:rgba(26,26,26,.18)!important}
+html:not(.zz):not(.zq):not(.zy):not(.zx):not(.zw) body .mxm .matbg .les.now{background:#DDF3E7!important}
+html:not(.zz):not(.zq):not(.zy):not(.zx):not(.zw) body .mxm .matbg .les .wbt{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:4px!important}
+html:not(.zz):not(.zq):not(.zy):not(.zx):not(.zw) body .mxm .matbg .les .wbres{margin:0!important;padding:0!important;background:none!important;font-size:13px!important;font-weight:600!important;color:#1E5A3D!important}
+</style>
