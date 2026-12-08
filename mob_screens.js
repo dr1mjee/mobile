@@ -133,7 +133,7 @@ function MBSToday({ onAvatar, openChat }) {
       : H.createElement("div", { className: "mb-hero lav" }, H.createElement("span", null, "Следующий урок"), H.createElement("b", { className: "sm" }, "Ещё не назначен"), H.createElement("small", null, "Преподаватель добавит урок в расписание")),
     H.createElement("div", { className: "mb-tiles" },
       H.createElement("button", { className: "mb-tile " + (wbNow ? "mint" : "sky"), onClick: wbNow ? openWB : () => nav.setTab("materials") },
-        H.createElement("span", null, "Тетрадь"), H.createElement("b", null, wbNow ? "Урок " + wbNow.L.num : "Всё сдано"), H.createElement("small", null, wbNow ? "Выполнить" : "заданий нет")),
+        H.createElement("span", null, "Тетрадь"), H.createElement("b", null, wbNow ? "Урок " + wbNow.L.num : "Всё сдано"), H.createElement("small", { style: { whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", maxWidth: "100%" } }, wbNow ? (wbNow.hw && n.child.wbHw.comment) || "Выполнить" : "заданий нет")),
       H.createElement("button", { className: "mb-tile " + (sum ? "peach" : "mint"), onClick: () => nav.setTab("pay") },
         H.createElement("span", null, "Оплата"), H.createElement("b", null, sum ? MX.rub(sum) : "Оплачено"), H.createElement("small", null, sum ? MBlw(waits.length) : "долгов нет"))),
     tb ? H.createElement("button", { className: "mb-tile wide sky", onClick: () => nav.setTab("materials") }, H.createElement("span", null, MXname("b", tb).replace("Maomao Chinese ", "")), H.createElement("b", null, tbL.label === "Повторение" ? "Повторение" : tbL.label + (tbL.ru ? " · " + tbL.ru : "")), H.createElement("small", null, "открыто уроков: " + tbR)) : null,
