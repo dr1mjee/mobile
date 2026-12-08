@@ -3925,6 +3925,19 @@ function MaoMat_openWord(w, ctx) {
   const own = L && L.words.concat(L.names).find((x) => x.h === w);
   const loc = (L && L.gloss && L.gloss[w]) || (own ? [own.py.split(" / ")[0], own.ru] : L && L.extra && L.extra[w]);
   if (loc && MaoMat_wordOpener) return void MaoMat_wordOpener({ w, py: loc[0], ru: loc[1], base: (MaoMat_DICT[w] || loc)[0] });
+  /* слово не из этого урока (например, имя в повторении) — ищем в других уроках той же книги, затем во всех */
+  if (MaoMat_wordOpener) {
+    const pool = [].concat(typeof MaoMat_MM_LESSONS !== "undefined" ? MaoMat_MM_LESSONS : [], typeof MaoMat_ALL !== "undefined" ? MaoMat_ALL : []);
+    const bk = L && L.key ? String(L.key).split(":")[0] : "";
+    const ord = pool.filter((X) => X && String(X.key || "").split(":")[0] === bk).concat(pool);
+    for (const X of ord) {
+      if (!X) continue;
+      const f = (X.words || []).concat(X.names || []).find((x) => x.h === w);
+      if (f) return void MaoMat_wordOpener({ w, py: String(f.py).split(" / ")[0], ru: f.ru, base: f.py });
+      const g = X.gloss && X.gloss[w];
+      if (g) return void MaoMat_wordOpener({ w, py: g[0], ru: g[1], base: g[0] });
+    }
+  }
   const e = MaoMat_DICT[w];
   if (!e || !MaoMat_wordOpener) return;
   const alts = e[0].split(" / ");
