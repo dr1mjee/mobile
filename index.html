@@ -130001,7 +130001,6 @@ function MaoMat_MMShow({ L, onClose }) {
           ],
         }),
         curOn && !inkOn && c.jsx("div", { ref: curRef, className: "mm-sh-cur", "aria-hidden": "true", style: null }),
-        inkOn && c.jsx(MaoMat_Ink, { box: stage, dark: !1 }),
         wd && c.jsx("div", { className: "mm-sh-wpop", onClick: () => setWd(null), children: c.jsxs("div", { className: "mm-sh-wcard", onClick: (e) => e.stopPropagation(), children: [
           c.jsx("div", { className: "py", children: wd.py }),
           c.jsx("div", { className: "mm-zh hz", children: wd.w }),
@@ -130013,10 +130012,8 @@ function MaoMat_MMShow({ L, onClose }) {
           className: "mm-sh-nav" + (navOn ? " on" : ""),
           children: [
             c.jsxs("div", { className: "mm-sh-tools", children: [
+              c.jsx("button", { type: "button", className: "mm-sh-tool mm-sh-exit", title: "Выйти", "aria-label": "Выйти", onClick: onClose, children: c.jsx("svg", { viewBox: "0 0 24 24", width: 20, height: 20, fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round", children: c.jsx("path", { d: "M6.5 6.5l11 11M17.5 6.5l-11 11" }) }) }),
               c.jsx("button", { type: "button", className: Te("mm-sh-tool", curOn && "on"), "aria-pressed": curOn, title: "Курсор", "aria-label": "Курсор", onClick: () => setCur(!curOn), children: c.jsxs("svg", { viewBox: "0 0 24 24", width: 22, height: 22, children: [c.jsx("circle", { cx: 12, cy: 12, r: 4.2, fill: "currentColor" }), c.jsx("circle", { cx: 12, cy: 12, r: 8.4, fill: "none", stroke: "currentColor", strokeWidth: 1.6 })] }) }),
-              c.jsx("button", { type: "button", className: Te("mm-sh-tool", inkOn && "on"), "aria-pressed": inkOn, title: "Кисть", "aria-label": "Кисть", onClick: () => setInkOn(!inkOn), children: c.jsx(MaoMat_IcBrush, {}) }),
-              inkOn && c.jsx("button", { type: "button", className: "mm-sh-tool", title: "Отменить штрих", "aria-label": "Отменить штрих", onClick: () => window.dispatchEvent(new Event("mm-ink-undo")), children: c.jsx(MaoMat_IcUndo, {}) }),
-              inkOn && c.jsx("button", { type: "button", className: "mm-sh-tool", title: "Стереть всё", "aria-label": "Стереть всё", onClick: () => window.dispatchEvent(new Event("mm-ink-clear")), children: c.jsx("svg", { viewBox: "0 0 24 24", width: 20, height: 20, fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round", children: c.jsx("path", { d: "M6 6l12 12M18 6L6 18" }) }) }),
             ] }),
             c.jsx("span", { className: "mm-sh-count", children: i + 1 + " / " + S.length }),
             c.jsx("button", { type: "button", onClick: prev, disabled: i === 0, "aria-label": "Назад", className: "mm-sh-btn", children: c.jsx(MaoMat_PresArrow, { left: !0 }) }),
@@ -135314,6 +135311,7 @@ html body .mm-show .mm-sh-stage:not(:has(.mm-shs-lyr)){padding-bottom:96px!impor
 /* верхнее затухание в длинных текстах — строка над краем полностью уходит, без «торчащего» хвоста */
 html body .mm-show .mm-sh-lyr{-webkit-mask-image:linear-gradient(to bottom,transparent 0,transparent 9%,rgba(0,0,0,.5) 17%,#000 27%,#000 100%)!important;mask-image:linear-gradient(to bottom,transparent 0,transparent 9%,rgba(0,0,0,.5) 17%,#000 27%,#000 100%)!important}
 </style>
+<style id="mm-show-exit">/* выход — слева внизу, рядом курсор; верхний крестик убран */html body .mm-show .mm-sh-bar{display:none!important}html body .mm-show .mm-sh-tools{gap:10px}</style>
 <style id="mob-ui">
 /* Мобильный Maomao Class — мокап mob3: белый фон, крупный заголовок, строки, статус точкой и словом */
 html,body{background:#FFFFFF!important}
