@@ -129890,7 +129890,7 @@ function MaoMat_MMShow({ L, onClose }) {
     });
   else if (s.t === "text") {
     const tx = s.tx;
-    const head = c.jsxs("div", { className: "mm-sh-thead", children: [c.jsx("b", { className: "mm-txk", children: tx.title }), tx.name] });
+    const head = c.jsx("div", { className: "mm-sh-thead", children: tx.name || tx.title });
     if (tx.type === "chat")
       body = c.jsxs("div", { className: "mm-sh-text", children: [head, c.jsx(MaoMat_MMChat, { t: tx, R, say, n: shown, onNext: next, onWord: word1("") })] });
     else
@@ -130204,7 +130204,7 @@ function MaoMat_Texts({ L, R, onWord }) {
             c.jsxs("div", {
               className: "flex items-center justify-between mb-3",
               children: [
-                c.jsx("div", { className: "text-[14px] font-medium text-black/40", children: t.name ? c.jsxs(c.Fragment, { children: [c.jsx("b", { className: "mm-txk", children: t.title }), t.name] }) : t.title }),
+                c.jsx("div", { className: "text-[14px] font-medium text-black/40", children: t.name || t.title }),
                 c.jsxs("button", {
                   onClick: () => playAll(ti),
                   className: "flex items-center gap-1.5 px-4 py-2 rounded-full border border-black/15 text-[14px]",
@@ -135144,6 +135144,13 @@ html body .mm-show .mm-sh-tool svg *{stroke-width:1.9}
 html body .mm-show .mm-sh-thead .mm-txk{font-size:.82em!important}
 .mm-sh-wcard .sp:empty{display:none}
 </style>
+<style id="mm-chat3">
+html:not(.zz):not(.zq):not(.zy):not(.zx):not(.zw) body .mm-layer .mm-bub.mm-bub-me,html:not(.zz):not(.zq):not(.zy):not(.zx):not(.zw) body .mm-layer.mm-b2 .mm-bub.mm-bub-me{background:#E9EAED!important}
+</style>
+<script>
+/* наведение на слово: каждый раз случайный цвет пастели (без белого и серого) */
+(function(){var P=["#DDF3E7","#DFEEFC","#EAE5FD","#FCE8D3","#FBE1E6","#FAF1D3"],last=-1;document.addEventListener("mouseover",function(e){var t=e.target&&e.target.closest&&e.target.closest(".mm-tk,.mm-w");if(!t||t.contains(e.relatedTarget))return;var i;do{i=Math.floor(Math.random()*P.length)}while(i===last);last=i;t.style.setProperty("--hv",P[i])},true)})();
+</script>
 <style id="mob-ui">
 /* Мобильный Maomao Class — мокап mob3: белый фон, крупный заголовок, строки, статус точкой и словом */
 html,body{background:#FFFFFF!important}
