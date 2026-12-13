@@ -30,10 +30,14 @@ rep('else if (tab === "income") mview = H.createElement(MXMIncome, null);', 'els
 rep('else if (tab === "schedule") view = H.createElement(MXFSchedule, null);', 'else if (tab === "schedule") view = H.createElement(MBSSchedule, null);')
 rep('else if (tab === "pay") view = H.createElement(MXFPay, null);', 'else if (tab === "pay") view = H.createElement(MBSPay, null);')
 rep('else view = H.createElement(MXFHome, { onAvatar: () => setProf(true), openChat });', 'else view = H.createElement(MBSToday, { onAvatar: () => setProf(true), openChat });')
+# ученик (вариант B): Главная · Учёба · Чат
+rep('else if (tab === "materials") view = H.createElement(MXShelf, { student: true });', 'else if (tab === "materials") view = mob ? H.createElement(MBSStudy, null) : H.createElement(MXShelf, { student: true });')
+rep('!top ? H.createElement(MXMTabs, { tab, onTab: (id) => nav.setTab(id), items: MXF_TABS.map(([id, l, ic]) => [id, l, ic, badges[id] || 0]) }) : null,', '!top ? H.createElement(MXMTabs, { tab: MBF_TABS.some((x) => x[0] === tab) ? tab : "home", onTab: (id) => nav.setTab(id), items: MBF_TABS.map(([id, l, ic]) => [id, l, ic, badges[id] || 0]) }) : null,')
+rep('  const openChat = () => nav.setTab("messages");', '  const openChat = () => nav.setTab("messages");\n  window.__mbNav = nav;')
 rep('</head>', css + '</head>')
 # в шапке книги — коротко: Textbook 1 / Workbook 1
-rep('H.createElement("h1", null, MXname("b", tb))', 'H.createElement("h1", null, MXname("b", tb).replace("Maomao Chinese ", ""))')
-rep('H.createElement("h1", null, MXname("w", tb))', 'H.createElement("h1", null, MXname("w", tb).replace("Maomao Chinese ", ""))')
+rep('H.createElement("h1", null, MXname("b", tb))', 'H.createElement("h1", null, MXname("b", tb).replace("Maomao Chinese Textbook ", "Учебник "))')
+rep('H.createElement("h1", null, MXname("w", tb))', 'H.createElement("h1", null, MXname("w", tb).replace("Maomao Chinese Workbook ", "Тетрадь "))')
 # профиль ученика — свой экран
 rep('prof ? c.jsx(p4, { onClose: () => setProf(false) }) : null);', 'prof ? H.createElement(MBSProfile, { onBack: () => setProf(false) }) : null);')
 # верх телефона и фон загрузки — «Туман»
