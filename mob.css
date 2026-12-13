@@ -283,7 +283,7 @@ html body .mxm .mxm-tab>button{flex:1 1 0!important;min-width:0!important;max-wi
 .mb-chat em{background:#C9566D!important}
 .mb-ti .mb-tt .mb-rb{color:#111}
 .mb-ti .mb-tt .mb-rb svg{display:block}
-.mxm .mxm-main>.mb-bh:first-child{margin-top:0!important}
+.mxm:not(.mxm-pushed) .mxm-main>.mb-bh.mb-bh:first-child:not(.mxm-card){margin-top:-8px!important}
 .mb-chh{padding-bottom:10px!important;border-bottom:1px solid #F2F2F2}
 .mb-chh .who{display:flex;align-items:center;gap:12px;min-width:0;flex:1;border:0;background:none;padding:0;font:inherit;text-align:left;color:#111}
 .mb-chh .nm{display:flex;flex-direction:column;min-width:0}
@@ -306,4 +306,17 @@ html:not(.zz):not(.zq):not(.zy):not(.zx):not(.zw) body .mxm .matbg .book.lock{op
 /* свои сообщения — справа (что-то из старых стилей сбивало выравнивание) */
 html body .mxm .flex-col.items-end>.mm-cbub{align-self:flex-end!important}
 html body .mxm .flex-col.items-start>.mm-cbub{align-self:flex-start!important}
+</style>
+<style id="mob-ui17">
+/* карточки с бейджем справа; профиль; поле имени */
+.mb-pill{flex:none;height:28px;padding:0 12px;border-radius:14px;background:rgba(255,255,255,.75);font-size:13px;font-weight:600;display:grid;place-items:center}
+.mb-card.yel .mb-pill{color:#7A5A00}
+.mb-card.sky .mb-pill{color:#1F4E78}
+.mb-card.peach .mb-pill{color:#7A4716}
+.mb-card.lav .ic{color:#43358A}
+.mb-card.pink .ic{color:#8A3D57}
+.mb-me em{display:block;font-style:normal;font-size:12.5px;color:#6E60B8;margin-top:6px}
+.mb-inp{cursor:text}
+.mb-inp input{border:0;background:rgba(255,255,255,.75);border-radius:14px;height:44px;padding:0 14px;margin-top:8px;font:600 17px Inter,system-ui,sans-serif;color:#111;outline:none;width:100%;box-sizing:border-box}
+.mb-inp .mb-go{align-self:flex-end;margin-bottom:3px}
 </style>
