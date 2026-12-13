@@ -265,3 +265,45 @@ html body .mxm .oldview .mb-hd.bk{height:auto!important;padding:calc(env(safe-ar
 html body .mxm .mxm-tab{display:flex!important;justify-content:space-around!important}
 html body .mxm .mxm-tab>button{flex:1 1 0!important;min-width:0!important;max-width:none!important}
 </style>
+<style id="mob-ui15">
+/* 13 дек: аватары в чате, ровный плюс, отдельный экран переписки, профиль как у ученика */
+.mb-av{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;overflow:hidden;flex:none}
+.mb-av img{width:100%;height:100%;object-fit:cover}
+.mb-av svg{width:22px;height:22px}
+.mb-av.lav{background:#EAE5FD;color:#43358A}
+.mb-av.mint{background:#DDF3E7;color:#1E5A3D}
+.mb-av.sky{background:#DFEEFC;color:#1F4E78}
+.mb-av.peach{background:#FCE8D3;color:#7A4716}
+.mb-av.pink{background:#FCE4EC;color:#8A3D57}
+.mb-av.yel{background:#FFF1C2;color:#7A5A00}
+.mb-chl .mb-ln{min-height:76px;padding:10px 20px;gap:14px;border-bottom:0}
+.mb-chl .mb-ln+.mb-ln{box-shadow:inset 82px 1px 0 -81px #fff,inset 0 1px 0 #F2F2F2}
+.mb-chat.new .r1 b{font-weight:700}
+.mb-chat.new .r2 small{color:#111;font-weight:500}
+.mb-chat em{background:#C9566D!important}
+.mb-ti .mb-tt .mb-rb{color:#111}
+.mb-ti .mb-tt .mb-rb svg{display:block}
+.mxm .mxm-main>.mb-bh:first-child{margin-top:0!important}
+.mb-chh{padding-bottom:10px!important;border-bottom:1px solid #F2F2F2}
+.mb-chh .who{display:flex;align-items:center;gap:12px;min-width:0;flex:1;border:0;background:none;padding:0;font:inherit;text-align:left;color:#111}
+.mb-chh .nm{display:flex;flex-direction:column;min-width:0}
+.mb-chh .nm b{font-size:19px;font-weight:700;letter-spacing:-.015em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2}
+.mb-chh .nm small{font-size:13.5px;color:#7A7A7A;margin-top:1px}
+.mb-tchat{display:flex!important;flex-direction:column!important;flex:1;min-height:0}
+.mb-tchat [class*="overflow-y-auto"]{display:flex;flex-direction:column}
+html body .mxm .mb-tchat .mm-cbub.bg-black,html body .mxm .mb-tchat .mm-cbub.bg-\[\#444444\]{background:#2A2A2A!important;color:#FFFFFF!important}
+html body .mxm .mb-tchat .mm-cbub.bg-\[\#F5F5F5\]{background:#F2F2F2!important;color:#111!important}
+.mb-tchat [class*="overflow-y-auto"]>:first-child{margin-top:auto}
+.mb-tchat .mm-im{border-top:0!important}
+.mb-outc{justify-content:center;min-height:62px!important;background:#FCE4EC!important}
+.mb-outc b{color:#B23A57!important;font-size:17px!important;font-weight:600!important;margin:0!important}
+.mb-me{margin-top:8px!important}
+.mb-bh{padding-top:calc(env(safe-area-inset-top) + 22px)!important}
+/* учёба ученика: та же полка, что у преподавателя */
+html:not(.zz):not(.zq):not(.zy):not(.zx):not(.zw) body .mxm .matbg .book.lock{opacity:.4}
+</style>
+<style id="mob-ui16">
+/* свои сообщения — справа (что-то из старых стилей сбивало выравнивание) */
+html body .mxm .flex-col.items-end>.mm-cbub{align-self:flex-end!important}
+html body .mxm .flex-col.items-start>.mm-cbub{align-self:flex-start!important}
+</style>

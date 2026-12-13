@@ -31,7 +31,13 @@ rep('else if (tab === "schedule") view = H.createElement(MXFSchedule, null);', '
 rep('else if (tab === "pay") view = H.createElement(MXFPay, null);', 'else if (tab === "pay") view = H.createElement(MBSPay, null);')
 rep('else view = H.createElement(MXFHome, { onAvatar: () => setProf(true), openChat });', 'else view = H.createElement(MBSToday, { onAvatar: () => setProf(true), openChat });')
 # ученик (вариант B): Главная · Учёба · Чат
-rep('else if (tab === "materials") view = H.createElement(MXShelf, { student: true });', 'else if (tab === "materials") view = mob ? H.createElement(MBSStudy, null) : H.createElement(MXShelf, { student: true });')
+rep('else if (tab === "materials") view = H.createElement(MXShelf, { student: true });', 'else if (tab === "materials") view = H.createElement(MXShelf, { student: true });')
+# «Учёба» у ученика — та же полка, что у преподавателя (все книги, невыданные недоступны)
+rep('H.createElement("div", { className: "lhead" }, H.createElement("h1", null, "Материалы")),\n    true', 'H.createElement("div", { className: "lhead" }, H.createElement("h1", null, isS ? "Учёба" : "Материалы")),\n    true')
+# карточка ученика открывается из переписки — вкладка «Чат» в ней не нужна
+rep('const MX_STABS = [["lessons", "\\u0423\\u0440\\u043E\\u043A\\u0438"], ["chat", "\\u0427\\u0430\\u0442"], ', 'const MX_STABS = [["lessons", "\\u0423\\u0440\\u043E\\u043A\\u0438"], ')
+# настройки преподавателя на телефоне — простой профиль, как у ученика
+rep('else if (tab === "settings" || tab === "homework") mview =', 'else if (tab === "settings") mview = H.createElement(MBTProfile, null);\n    else if (tab === "homework") mview =')
 rep('!top ? H.createElement(MXMTabs, { tab, onTab: (id) => nav.setTab(id), items: MXF_TABS.map(([id, l, ic]) => [id, l, ic, badges[id] || 0]) }) : null,', '!top ? H.createElement(MXMTabs, { tab: MBF_TABS.some((x) => x[0] === tab) ? tab : "home", onTab: (id) => nav.setTab(id), items: MBF_TABS.map(([id, l, ic]) => [id, l, ic, badges[id] || 0]) }) : null,')
 rep('  const openChat = () => nav.setTab("messages");', '  const openChat = () => nav.setTab("messages");\n  window.__mbNav = nav;')
 rep('</head>', css + '</head>')
