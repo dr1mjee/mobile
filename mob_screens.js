@@ -196,8 +196,8 @@ function MBSToday({ onAvatar }) {
     next ? H.createElement("button", { className: "mb-hero2", onClick: () => openL(next) },
         H.createElement("span", { className: "lb" }, nowLive ? "Урок идёт сейчас" : next.date === t ? "Сегодня урок" : "Следующий урок · " + dayW(next.date).toLowerCase()),
         H.createElement("b", null, next.time),
-        H.createElement("span", { className: "s" }, [tname, MBmin(next), MBlessonTitle(next) !== "Урок" ? MBlessonTitle(next) : null].filter(Boolean).join(" · ")),
-        next.meetUrl ? H.createElement("a", { className: "mb-bk", href: next.meetUrl, target: "_blank", rel: "noopener", onClick: (e) => e.stopPropagation() }, "Открыть VooV") : null)
+        H.createElement("span", { className: "s" }, [tname, MBmin(next)].join(" · ")),
+        next.meetUrl ? H.createElement("a", { className: "mb-bk", href: Rl(next.meetUrl), target: "_blank", rel: "noopener", onClick: (e) => e.stopPropagation() }, "Присоединиться") : null)
       : H.createElement("div", { className: "mb-hero2 none" }, H.createElement("span", { className: "lb" }, "Уроков пока нет"), H.createElement("b", { className: "sm" }, "Отдыхаем"), H.createElement("span", { className: "s" }, "Преподаватель добавит урок в расписание")),
     study.length ? H.createElement("div", { className: "mb-lbl" }, "Учёба") : null,
     study.length ? H.createElement("div", { className: "mb-cards" }, study) : null,
