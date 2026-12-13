@@ -260,3 +260,8 @@ html body .mxm .oldview .mb-hd.bk{height:auto!important;padding:calc(env(safe-ar
 .mb-bh h1{font-size:24px!important;font-weight:700!important;letter-spacing:-.02em;margin:0}
 .mb-bh .mb-rb{flex:none;background:#F1F1F1}
 </style>
+<style id="mob-ui14">
+/* нижняя панель: кнопки равномерно по всей ширине при любом числе вкладок */
+html body .mxm .mxm-tab{display:flex!important;justify-content:space-around!important}
+html body .mxm .mxm-tab>button{flex:1 1 0!important;min-width:0!important;max-width:none!important}
+</style>

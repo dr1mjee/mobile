@@ -41,21 +41,38 @@ function MBDays({ wk, sel, setSel, has, onWeek }) {
     H.createElement("button", { className: "mb-wa", "aria-label": "Следующая неделя", onClick: () => onWeek(1) }, "›"));
 }
 /* ===== ПРЕПОДАВАТЕЛЬ ===== */
+/* цвет карточки урока по статусу — одинаково у преподавателя и ученика */
+const MB_CL = { paid: "mint", done: "mint", wait: "peach", missed: "peach", cancelled: "grey", live: "sky", planned: "lav", unmarked: "yel" };
+function MBProfBtn({ onClick, photo }) {
+  return H.createElement("button", { className: "mb-rb", "aria-label": "Профиль", onClick }, photo ? H.createElement("img", { src: photo, alt: "" }) : H.createElement("span", { dangerouslySetInnerHTML: { __html: MB_PERSON } }));
+}
 function MBTToday({ open }) {
-  const n = Kt(), nav = vn(), t = yt(), d = MX.d(t);
+  const n = Kt(), nav = vn(), t = yt(), d = MX.d(t), nm = sn($i());
   const [, tick] = H.useState(0);
   H.useEffect(() => { const i = setInterval(() => tick((x) => x + 1), 3e4); return () => clearInterval(i); }, []);
   const list = sa(n.range(t, t)).filter((o) => ma(o) !== "moved");
   const name = (o) => o.items.length > 1 ? o.title : n.nameOf(o.items[0].studentId);
+  const next = list.find((o) => MX.state(o) !== "cancelled" && sn(o.time) + (o.duration || 45) > nm);
+  const rest = list.filter((o) => o !== next);
   const waitAll = n.earnings(MMpayFrom(n), t).waitSum;
   const att = sa(n.range(st(t, -14), st(t, -1))).filter((o) => MX.state(o) === "unmarked");
+  const nowLive = next && MX.state(next) === "live";
+  const until = (o) => { const m = sn(o.time) - nm; return m <= 0 ? "Урок идёт сейчас" : m < 60 ? "Следующий урок · через " + m + " мин" : "Следующий урок · сегодня"; };
+  const cards = [
+    att.length ? H.createElement(MBCard, { key: "att", cls: "yel", label: "Без отметки", value: MBlw(att.length), sub: "Отметьте, был ли ученик", onClick: () => open(att[att.length - 1]), icon: "hw" }) : null,
+    !MXMoney.hidden && waitAll ? H.createElement(MBCard, { key: "pay", cls: "peach", label: "Ждёт оплаты", value: MX.rub(waitAll), onClick: () => nav.setTab("income"), icon: "pay" }) : null].filter(Boolean);
   return H.createElement(H.Fragment, null,
-    H.createElement(MBHead, { onProfile: () => nav.setTab("settings"), photo: n.settings.photo }),
-    H.createElement(MBTitle, { t: "Сегодня", sub: MX.WDL[MX.wd(t)] + ", " + d.getDate() + " " + MX.MON[d.getMonth()] + (list.length ? " · " + MBlw(list.length) : "") }),
-    list.length ? H.createElement("div", { className: "mb-list" }, list.map((o) => H.createElement(MBRow, { key: o.groupKey, l: o.time, name: name(o), sub: MBmin(o), right: H.createElement(MBStat, { k: MBkey(n, o) }), arrow: 1, onClick: () => open(o) })))
-      : H.createElement("div", { className: "mb-empty" }, "Сегодня уроков нет"),
-    !MXMoney.hidden && waitAll ? H.createElement("button", { className: "mb-plq peach", onClick: () => nav.setTab("income") }, H.createElement("span", null, "Ждёт оплаты"), H.createElement("b", null, MX.rub(waitAll))) : null,
-    att.length ? H.createElement("div", { className: "mb-list mb-gap" }, H.createElement(MBKV, { k: "Без отметки", v: MBlw(att.length), c: "#C07A2C", onClick: () => open(att[att.length - 1]) })) : null);
+    H.createElement(MBHead, null),
+    H.createElement(MBTitle, { t: "Сегодня", sub: MX.WDL[MX.wd(t)] + ", " + d.getDate() + " " + MX.MON[d.getMonth()] + (list.length ? " · " + MBlw(list.length) : ""), right: H.createElement(MBProfBtn, { onClick: () => nav.setTab("settings"), photo: n.settings.photo }) }),
+    next ? H.createElement("button", { className: "mb-hero2", onClick: () => open(next) },
+        H.createElement("span", { className: "lb" }, nowLive ? "Урок идёт сейчас" : until(next)),
+        H.createElement("b", null, next.time),
+        H.createElement("span", { className: "s" }, [name(next), MBmin(next), MBlessonTitle(next) !== "Урок" ? MBlessonTitle(next) : null].filter(Boolean).join(" · ")))
+      : H.createElement("div", { className: "mb-hero2 none" }, H.createElement("span", { className: "lb" }, "Сегодня"), H.createElement("b", { className: "sm" }, list.length ? "Уроки закончились" : "Уроков нет"), H.createElement("span", { className: "s" }, "Можно отдохнуть")),
+    H.createElement("div", { className: "mb-cards" }, cards.length ? cards : H.createElement(MBCard, { cls: "mint", label: "Всё отмечено", value: "Долгов и отметок нет", icon: "ok" })),
+    rest.length ? H.createElement("div", { className: "mb-lbl" }, "Уроки сегодня") : null,
+    rest.length ? H.createElement("div", { className: "mb-cards" }, rest.map((o) => H.createElement(MBCard, { key: o.groupKey, cls: MB_CL[MBkey(n, o)], label: o.time + "–" + zi(o.time, o.duration || 45), value: name(o), sub: MBmin(o), right: H.createElement(MBStat, { k: MBkey(n, o) }), onClick: () => open(o) }))) : null,
+    H.createElement("div", { style: { height: 110 } }));
 }
 function MBTSchedule({ open }) {
   const n = Kt(), t = yt();
@@ -64,15 +81,16 @@ function MBTSchedule({ open }) {
   const list = occ.filter((o) => o.date === sel);
   const name = (o) => o.items.length > 1 ? o.title : n.nameOf(o.items[0].studentId);
   const move = (k) => { const w = st(wk, 7 * k); setWk(w); setSel(w <= t && t <= st(w, 6) ? t : w); };
-  const other = occ.filter((o) => o.date !== sel && MX.state(o) !== "cancelled");
-  const wkCard = (o, i) => H.createElement(MBCard, { key: "w" + o.groupKey + i, cls: CL[key(o)], label: (o.date === t ? "Сегодня" : o.date === st(t, 1) ? "Завтра" : MX.WDL[MX.wd(o.date)] + ", " + MX.dl(o.date)) + " · " + o.time, value: MBlessonTitle(o), sub: MBmin(o), right: H.createElement(MBStat, { k: key(o) }), onClick: () => setSel(o.date) });
+  const sd = MX.d(sel), dayName = (sel === t ? "Сегодня" : sel === st(t, 1) ? "Завтра" : MX.WDL[MX.wd(sel)]) + ", " + sd.getDate() + " " + MX.MON[sd.getMonth()];
   return H.createElement(H.Fragment, null,
     H.createElement(MBHead, null),
     H.createElement(MBTitle, { t: MX.MONN[MX.d(sel).getMonth()], right: wk !== al(t) ? H.createElement("button", { className: "mb-chip", onClick: () => { setWk(al(t)); setSel(t); } }, "Сегодня") : null }),
     H.createElement(MBDays, { wk, sel, setSel, has: (d) => occ.some((o) => o.date === d && MX.state(o) !== "cancelled"), onWeek: move }),
-    list.length ? H.createElement("div", { className: "mb-list" }, list.map((o) => H.createElement(MBRow, { key: o.groupKey, l: o.time, name: name(o), sub: MBmin(o), right: H.createElement(MBStat, { k: MBkey(n, o) }), onClick: () => open(o) })))
-      : H.createElement("div", { className: "mb-empty" }, "Уроков нет"),
+    H.createElement("div", { className: "mb-lbl" }, dayName),
+    H.createElement("div", { className: "mb-cards" }, list.length ? list.map((o) => H.createElement(MBCard, { key: o.groupKey, cls: MB_CL[MBkey(n, o)], label: o.time + "–" + zi(o.time, o.duration || 45), value: name(o), sub: MBlessonTitle(o) !== "Урок" ? MBlessonTitle(o) : MBmin(o), right: H.createElement(MBStat, { k: MBkey(n, o) }), onClick: () => open(o) }))
+      : H.createElement("div", { className: "mb-dayno", style: { margin: 0 } }, "Уроков нет")),
     H.createElement("button", { className: "mb-big", onClick: () => setOne(true) }, "+ Разовый урок"),
+    H.createElement("div", { style: { height: 110 } }),
     one ? c.jsx(gx, { onClose: () => setOne(false), initialDate: sel }) : null);
 }
 function MBTChat({ open }) {
@@ -161,7 +179,7 @@ function MBSToday({ onAvatar }) {
     H.createElement("div", { className: "mb-cards" }, cards.length ? cards : H.createElement(MBCard, { cls: "mint", label: "Всё сделано", value: "Заданий и долгов нет", icon: "ok" })),
     H.createElement("div", { className: "mb-lbl" }, "Неделя"),
     H.createElement(MBDays, { wk, sel, setSel, has: (x) => occ.some((o) => o.date === x), onWeek: (k) => { const w = st(wk, 7 * k); setWk(w); setSel(w <= t && t <= st(w, 6) ? t : w); } }),
-    dayL.length ? H.createElement("div", { className: "mb-cards" }, dayL.map((o, i) => H.createElement(MBCard, { key: o.groupKey + i, cls: "grey", label: dayW(o.date), value: o.time + "–" + zi(o.time, o.duration || 45), sub: MBlessonTitle(o) !== "Урок" ? MBlessonTitle(o) : MBmin(o), onClick: () => openL(o) })))
+    dayL.length ? H.createElement("div", { className: "mb-cards" }, dayL.map((o, i) => H.createElement(MBCard, { key: o.groupKey + i, cls: MB_CL[MBkey({ settings: n.settings, studentsById: { [n.child.id]: n.child } }, o)] || "lav", label: dayW(o.date), value: o.time + "–" + zi(o.time, o.duration || 45), sub: MBlessonTitle(o) !== "Урок" ? MBlessonTitle(o) : MBmin(o), onClick: () => openL(o) })))
       : next && next.date === sel ? null : H.createElement("div", { className: "mb-dayno" }, dayW(sel) + " — уроков нет"),
     H.createElement("div", { style: { height: 110 } }));
 }
