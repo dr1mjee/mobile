@@ -180,8 +180,8 @@ function MBSToday({ onAvatar }) {
   const first = String((n.child && n.child.name) || n.user.displayName || "").trim().split(/\s+/)[0];
   const waits = MXFwaits(n), sum = waits.reduce((a, l) => a + wE(n.child, l), 0);
   const wbNow = MBSwb(n), wAll = MXFwbAll(n);
-  const wHw = n.child && n.child.wbHw && n.child.wbHw.words && MXwWords(n.child.wbHw.key).length ? n.child.wbHw : null;
-  const wL = wHw ? MaoMat_READY[wHw.key] : null, wN = wHw ? MXwWords(wHw.key).length : 0, wK = wHw ? MXwKnown(wAll.data, n.child.id, wHw.key, (n.user && n.user.uid) || St()).size : 0;
+  const wKey = n.child && n.child.wbHw && n.child.wbHw.words ? MXhwWKey(n.child.wbHw) : "", wHw = wKey && MXwWords(wKey).length ? n.child.wbHw : null;
+  const wL = wHw ? MaoMat_READY[wKey] : null, wN = wHw ? MXwWords(wKey).length : 0, wK = wHw ? MXwKnown(wAll.data, n.child.id, wKey, (n.user && n.user.uid) || St()).size : 0;
   const cur = MBScur(n);
   const occ = sa(n.range(wk, st(wk, 6))).filter(live);
   const dayL = occ.filter((o) => o.date === sel && !(next && o.groupKey === next.groupKey && o.date === next.date));
