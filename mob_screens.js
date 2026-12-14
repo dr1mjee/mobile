@@ -64,7 +64,6 @@ function MBTToday({ open }) {
   return H.createElement(H.Fragment, null,
     H.createElement(MBHead, null),
     H.createElement(MBTitle, { t: "Сегодня", sub: MX.WDL[MX.wd(t)] + ", " + d.getDate() + " " + MX.MON[d.getMonth()] + (list.length ? " · " + MBlw(list.length) : ""), right: H.createElement(MBProfBtn, { onClick: () => nav.setTab("settings"), photo: n.settings.photo }) }),
-    H.createElement(MXClaims, { n, compact: true }),
     next ? H.createElement("button", { className: "mb-hero2", onClick: () => open(next) },
         H.createElement("span", { className: "lb" }, nowLive ? "Урок идёт сейчас" : until(next)),
         H.createElement("b", null, next.time),
@@ -247,8 +246,7 @@ function MBSPay({ onBack }) {
   const [busy, setBusy] = H.useState(false);
   const mine = (cl.data || []).filter((c2) => c2.studentId === n.child.id).sort((a, b) => (b.at || 0) - (a.at || 0));
   const pend = mine.filter((c2) => c2.status === "pending");
-  const pendKeys = new Set(pend.flatMap((c2) => c2.keys || []));
-  const waits = MXFwaits(n).filter((l) => !pendKeys.has(l.groupKey));
+  const waits = MXFwaits(n);
   const sum = waits.reduce((a, l) => a + wE(n.child, l), 0);
   const pendSum = pend.reduce((a, c2) => a + (c2.amount || 0), 0);
   const S = n.settings || {}, has = !!(S.payPhone || "").trim();
@@ -259,16 +257,13 @@ function MBSPay({ onBack }) {
   return H.createElement(H.Fragment, null,
     onBack ? H.createElement("div", { className: "mb-bh" }, H.createElement("button", { className: "mb-rb", "aria-label": "Назад", onClick: onBack }, H.createElement("svg", { width: 20, height: 20, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round" }, H.createElement("path", { d: "M15 5l-7 7 7 7" }))), H.createElement("h1", null, "Оплата"))
       : [H.createElement(MBHead, { key: "h" }), H.createElement(MBTitle, { key: "t", t: "Оплата" })],
-    pend.length ? H.createElement("div", { className: "mb-hero sky" }, H.createElement("span", null, "Ждём подтверждения"), H.createElement("b", null, MX.rub(pendSum)), H.createElement("small", null, "Преподаватель проверит перевод и отметит уроки оплаченными")) : null,
-    sum ? H.createElement("div", { className: "mb-hero peach", style: pend.length ? { marginTop: 12 } : null }, H.createElement("span", null, "К оплате"), H.createElement("b", null, MX.rub(sum)), H.createElement("small", null, MBlw(waits.length)),
-      has ? H.createElement("button", { className: "mb-bk", disabled: busy, onClick: send }, busy ? "Отправляем…" : "Я оплатил(а)") : null)
-      : !pend.length ? H.createElement("div", { className: "mb-hero mint" }, H.createElement("span", null, "Оплата"), H.createElement("b", { className: "sm" }, "Всё оплачено")) : null,
+    sum ? H.createElement("div", { className: "mb-hero peach" }, H.createElement("span", null, "К оплате"), H.createElement("b", null, MX.rub(sum)), H.createElement("small", null, MBlw(waits.length)),
+      null)
+      : H.createElement("div", { className: "mb-hero mint" }, H.createElement("span", null, "Оплата"), H.createElement("b", { className: "sm" }, "Всё оплачено")),
     has ? H.createElement("div", { className: "mb-list mb-gap" },
       H.createElement(MBKV, { k: "Перевод по номеру", v: S.payPhone, onClick: () => copy(S.payPhone.replace(/[^\d+]/g, "")) }),
       S.payName ? H.createElement(MBKV, { k: "Получатель", v: MMbankName(S.payName) }) : null,
-      S.payBank ? H.createElement(MBKV, { k: "Банк", v: S.payBank }) : null) : null,
-    mine.length ? H.createElement("div", { className: "mb-lbl" }, "История") : null,
-    mine.length ? H.createElement("div", { className: "mb-list" }, mine.slice(0, 12).map((c2) => H.createElement(MBRow, { key: c2.id || c2.at, name: MX.rub(c2.amount || 0), sub: fmtAt(c2), right: H.createElement("span", { className: "mb-st", style: { color: (ST[c2.status] || ST.pending)[1] } }, H.createElement("i", { style: { background: (ST[c2.status] || ST.pending)[1] } }), (ST[c2.status] || ST.pending)[0]) }))) : null);
+      S.payBank ? H.createElement(MBKV, { k: "Банк", v: S.payBank }) : null) : null);
 }
 
 /* профиль и настройки на телефоне: одинаковые у ученика и преподавателя — карточка, разделы цветными карточками, выход */
