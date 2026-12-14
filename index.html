@@ -132138,7 +132138,7 @@ function MXWBdrag(e, el, onDrop) {
 }
 function MXWBshake(el) { if (!el) return; el.classList.remove("bad"); void el.offsetWidth; el.classList.add("bad"); setTimeout(() => el.classList.remove("bad"), 500); }
 function MXWBOpts({ opts, ans, done, onPick, zh, col, py }) {
-  return H.createElement("div", { className: "wbopts" + (col ? " wbcol" : "") + (done ? " fin" : "") + (!col && opts.length === 3 && opts.every((o) => [...o].length <= (zh ? 3 : 9)) ? " three" : "") }, opts.map((o, k) => H.createElement("button", { key: k, className: "wbopt" + (zh ? " zh" : "") + (py ? " py" : "") + (done && k === ans ? " ok" : ""), onClick: (e) => { if (done) return; if (k === ans) onPick(true); else { onPick(false); MXWBshake(e.currentTarget); } } }, zh ? MaoMat_Z(o) : o)));
+  return H.createElement("div", { className: "wbopts" + (col ? " wbcol" : "") + (done ? " fin" : "") + (!col && opts.length === 3 && opts.every((o) => [...o].length <= (zh ? 3 : 9)) ? " three" : "") }, opts.map((o, k) => H.createElement("button", { key: k, className: "wbopt" + (zh ? " zh" : "") + (py ? " py" : "") + (done && k === ans ? " ok" : ""), onClick: (e) => { if (done) return; if (k === ans) onPick(true); else { onPick(false); MXWBshake(e.currentTarget); } } }, H.createElement("span", { className: "wbot" }, zh ? MaoMat_Z(o) : o))));
 }
 function MXWBPlayer({ lines }) {
   const L2 = H.useMemo(() => lines.map((l) => l[1]), [lines]);
@@ -132199,7 +132199,7 @@ function MXWBScroll({ children }) {
 function MXWBLesson(p) { return H.createElement(MXWBScroll, null, H.createElement(MXWBLessonIn, p)); }
 function MXWBDetail(p) { return H.createElement(MXWBScroll, null, H.createElement(MXWBDetailIn, p)); }
 function MXWBLessonIn({ L, d, onBack, onSubmit, preview }) {
-  const T = H.useMemo(() => MXWBtasks(L, d), [L.key]);
+  const T = H.useMemo(() => { const t = MXWBtasks(L, d); if (!MXWB_SR && !MXWB_CANREC) t[5] = []; return t; }, [L.key]);
   const [S, setS] = H.useState({ done: {}, miss: {}, fill: {}, build: {}, speak: {}, audio: {} });
   const [sent, setSent] = H.useState(null);
   const [busy, setBusy] = H.useState(false);
@@ -132389,19 +132389,31 @@ function MXwSave(n, L, known) {
   if (window.__mmDemoWB) { window.__mmDemoWB.push({ id: "w" + at, ...doc }); return Promise.resolve(); }
   return ex(xa(De, "workbook"), doc).catch(() => {});
 }
-function MXwSay(w) { try { MaoMat_speak(w.h, "mmw:" + w.h); } catch (e) {} }
+const MXW_AU = {};
+function MXwAudio(h) { const f = MM_file(h); if (!f) return null; let a = MXW_AU[f]; if (!a) { a = MXW_AU[f] = new Audio(f); a.preload = "auto"; try { a.load(); } catch (e) {} } return a; }
+function MXwPre(list) { MM_load().then(() => (list || []).forEach((w) => w && w.h && MXwAudio(w.h))); }
+function MXwSay(w) {
+  try {
+    if (MaoMat_muted()) return;
+    Object.values(MXW_AU).forEach((x) => { try { x.pause(); } catch (e) {} });
+    const a = MXwAudio(w.h);
+    if (!a) return void MaoMat_speak(w.h, "mmw:" + w.h);
+    a.currentTime = 0; a.playbackRate = 1.15; try { a.preservesPitch = true; } catch (e) {}
+    const p = a.play(); p && p.catch && p.catch(() => MaoMat_speak(w.h, "mmw:" + w.h));
+  } catch (e) {}
+}
 const MXW_CK = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 function MXwSize(h) { const k = [...h].length; return k <= 2 ? 96 : k === 3 ? 76 : k === 4 ? 60 : 46; }
 function MXWordsPage({ n, L, onBack }) {
   const all = MXFwbAll(n), [, force] = H.useState(0), [run, setRun] = H.useState(null);
   const W = MXwWords(L.key), me = (n.user && n.user.uid) || St(), known = MXwKnown(all.data, n.child.id, L.key, me), left = W.filter((w) => !known.has(w.h));
+  H.useEffect(() => { MXwPre(W); }, [L.key]);
   const start = (pool) => setRun(pool.slice(0, 10));
   return Dc.createPortal(H.createElement("div", { className: "mxw-page" }, H.createElement("div", { className: "mxw" },
     H.createElement("div", { className: "mxw-hd" }, H.createElement("button", { className: "mxw-bk", "aria-label": "Назад", onClick: onBack, dangerouslySetInnerHTML: { __html: '<svg viewBox="0 0 24 24"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>' } }), H.createElement("div", null, H.createElement("b", null, "Слова · " + (L.num ? "урок " + L.num : "повторение")), H.createElement("small", null, L.titleRu))),
     H.createElement("div", { className: "mxw-sum" }, H.createElement("b", null, known.size + " из " + W.length), H.createElement("span", null, " выучено"), H.createElement("i", { className: "bar" }, H.createElement("i", { style: { width: (W.length ? known.size / W.length * 100 : 0) + "%" } }))),
     left.length ? H.createElement("button", { className: "mxw-go", onClick: () => start(left) }, "Учить " + Math.min(10, left.length) + " " + MX.plural(Math.min(10, left.length), "слово", "слова", "слов").replace(/^\d+\s/, ""))
       : H.createElement("button", { className: "mxw-go soft", onClick: () => start(W.slice().sort(() => Math.random() - 0.5)) }, "Повторить слова"),
-    H.createElement("div", { className: "mxw-hint" }, "Нажмите на слово, чтобы послушать"),
     H.createElement("div", { className: "mxw-list" }, W.map((w, i) => H.createElement("button", { key: i, className: "mxw-row", onClick: () => MXwSay(w) },
       H.createElement("span", { className: "h" }, w.h),
       H.createElement("span", { className: "t" }, H.createElement("span", { className: "p" }, w.py), H.createElement("span", { className: "r" }, String(w.ru || "").split(";")[0])),
@@ -132419,14 +132431,14 @@ function MXWordsRun({ list, known, onDone, onClose, more }) {
   const quit = () => { if (S.done.length && !fin) onDone(S.k); onClose(); };
   const w = S.q[0];
   const show = () => { if (S.shown || !w) return; MXwSay(w); setS({ ...S, shown: true }); };
-  const [out, setOut] = H.useState(null), [cn, setCn] = H.useState(0);
-  const ans = (yes) => { if (out) return; setOut(yes ? "r" : "l"); setTimeout(() => { setS((S) => { const w = S.q[0]; if (!w) return S; const q = S.q.slice(1), k = new Set(S.k), done = S.done.slice(); if (yes) { k.add(w.h); done.push(w); } else { k.delete(w.h); q.splice(Math.min(2, q.length), 0, w); } return { ...S, q, k, done, shown: false }; }); setCn((x) => x + 1); setOut(null); }, 220); };
+  const [cn, setCn] = H.useState(0), out = null;
+  const ans = (yes) => { setS((S) => { const w = S.q[0]; if (!w) return S; const q = S.q.slice(1), k = new Set(S.k), done = S.done.slice(); if (yes) { k.add(w.h); done.push(w); } else { k.delete(w.h); q.splice(Math.min(2, q.length), 0, w); } return { ...S, q, k, done, shown: false }; }); setCn((x) => x + 1); };
   const top = H.createElement("div", { className: "mxw-qtop" }, H.createElement("button", { className: "mxw-bk", "aria-label": "Закрыть", onClick: quit, dangerouslySetInnerHTML: { __html: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>' } }), H.createElement("i", { className: "bar" }, H.createElement("i", { style: { width: S.done.length / list.length * 100 + "%" } })), H.createElement("span", null, S.done.length + " / " + list.length));
-  const body = fin ? H.createElement(H.Fragment, null, H.createElement("div", { className: "mxw-done" }, H.createElement("span", { className: "ck", dangerouslySetInnerHTML: { __html: MXW_CK } }), H.createElement("b", null, "Готово!"), H.createElement("p", null, "Повторили " + MX.plural(list.length, "слово", "слова", "слов")), H.createElement("div", { className: "chips" }, S.done.map((x, i) => H.createElement("span", { key: i }, x.h)))),
+  const body = fin ? H.createElement(H.Fragment, null, H.createElement("div", { className: "mxw-done" }, H.createElement("span", { className: "ck", dangerouslySetInnerHTML: { __html: MXW_CK } }), H.createElement("b", null, "Готово!"), H.createElement("p", null, "Повторили " + MX.plural(list.length, "слово", "слова", "слов"))),
       H.createElement("div", { className: "mxw-btns" }, H.createElement("button", { className: "soft", onClick: onClose }, "Хватит"), H.createElement("button", { className: "dark", onClick: more }, "Ещё")))
     : H.createElement(H.Fragment, null, top,
       H.createElement("button", { key: cn, className: "mxw-card" + (S.shown ? " shown" : "") + (out ? " out-" + out : ""), onClick: show }, H.createElement("span", { className: "big", style: { fontSize: MXwSize(w.h) } }, w.h),
-        S.shown ? H.createElement(H.Fragment, null, H.createElement("span", { className: "py" }, w.py), H.createElement("span", { className: "ru" }, String(w.ru || "").split(";")[0]), H.createElement("span", { className: "snd", role: "button", onClick: (e) => { e.stopPropagation(); MXwSay(w); } }, "Послушать ещё раз")) : H.createElement("span", { className: "tap" }, "Вспомните перевод")),
+        H.createElement("span", { className: "ans" }, H.createElement("span", { className: "py" }, w.py), H.createElement("span", { className: "ru" }, String(w.ru || "").split(";")[0]), H.createElement("span", { className: "snd", role: "button", onClick: (e) => { e.stopPropagation(); S.shown && MXwSay(w); } }, "Послушать ещё раз")), S.shown ? null : H.createElement("span", { className: "tap" }, "Вспомните перевод")),
       H.createElement("div", { className: "mxw-btns" }, S.shown ? [H.createElement("button", { key: "n", className: "no", onClick: () => ans(false) }, "Не помню"), H.createElement("button", { key: "y", className: "yes", onClick: () => ans(true) }, "Помню")] : H.createElement("button", { className: "dark", onClick: show }, "Показать")));
   return Dc.createPortal(H.createElement("div", { className: "mxw-run" }, H.createElement("div", { className: "mxw-in" }, body)), document.body);
 }
@@ -132730,6 +132742,7 @@ function MBTToday({ open }) {
   return H.createElement(H.Fragment, null,
     H.createElement(MBHead, null),
     H.createElement(MBTitle, { t: "Сегодня", sub: MX.WDL[MX.wd(t)] + ", " + d.getDate() + " " + MX.MON[d.getMonth()] + (list.length ? " · " + MBlw(list.length) : ""), right: H.createElement(MBProfBtn, { onClick: () => nav.setTab("settings"), photo: n.settings.photo }) }),
+    H.createElement(MXClaims, { n, compact: true }),
     next ? H.createElement("button", { className: "mb-hero2", onClick: () => open(next) },
         H.createElement("span", { className: "lb" }, nowLive ? "Урок идёт сейчас" : until(next)),
         H.createElement("b", null, next.time),
@@ -132872,10 +132885,6 @@ function MBSToday({ onAvatar }) {
     study.length ? H.createElement("div", { className: "mb-cards" }, study) : null,
     sum ? H.createElement("div", { className: "mb-lbl" }, "Оплата") : null,
     sum ? H.createElement("div", { className: "mb-cards" }, H.createElement(MBCard, { cls: "peach", label: "К оплате · " + MBlw(waits.length), value: MX.rub(sum), onClick: () => nav.push({ render: () => H.createElement(MBSPay, { onBack: () => nav.pop() }) }), icon: "pay", right: H.createElement("span", { className: "mb-pill" }, "Оплатить") })) : null,
-    H.createElement("div", { className: "mb-lbl" }, "Неделя"),
-    H.createElement(MBDays, { wk, sel, setSel, has: (x) => occ.some((o) => o.date === x), onWeek: (k) => { const w = st(wk, 7 * k); setWk(w); setSel(w <= t && t <= st(w, 6) ? t : w); } }),
-    dayL.length ? H.createElement("div", { className: "mb-cards" }, dayL.map((o, i) => H.createElement(MBCard, { key: o.groupKey + i, cls: MB_CL[MBkey({ settings: n.settings, studentsById: { [n.child.id]: n.child } }, o)] || "lav", label: dayW(o.date), value: o.time + "–" + zi(o.time, o.duration || 45), sub: MBlessonTitle(o) !== "Урок" ? MBlessonTitle(o) : MBmin(o), onClick: () => openL(o) })))
-      : next && next.date === sel ? null : H.createElement("div", { className: "mb-dayno" }, dayW(sel) + " — уроков нет"),
     H.createElement("div", { style: { height: 110 } }));
 }
 /* текущий урок учебника ученика (для «Продолжить» на главной) */
@@ -134501,7 +134510,7 @@ div:has(>.mm-txk) .mm-txk{line-height:1}
 .theme-dark .mmx .mxls-card .btn.wh{background:#FFFFFF;color:#2A2A2A}
 .theme-dark .mmx .oldview:has(.mxls){color:#F5F5F5;--ink:#F5F5F5}.theme-dark .mmx .mxls-head h1{color:#F5F5F5}
 .theme-dark .mmx .mxls-card .btn.dark{background:#2A2A2A;color:#FFFFFF}.theme-dark .mmx .mxls .btn.red{color:#AF5767}
-</style><script>(function(){var B="1797268885";try{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(v&&v!==B&&sessionStorage.getItem("mmxv")!==v){sessionStorage.setItem("mmxv",v);location.reload()}})}catch(e){}})()</script><style id="mmx-1203">
+</style><script>(function(){var B="1797270701";try{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(v&&v!==B&&sessionStorage.getItem("mmxv")!==v){sessionStorage.setItem("mmxv",v);location.reload()}})}catch(e){}})()</script><style id="mmx-1203">
 @media (min-width:0px){
 .mm-dlg{background:linear-gradient(165deg,#C8C8C8 0%,#DDDDDD 45%,#F1F3F5 100%)!important;border:0!important;border-radius:28px!important;box-shadow:0 30px 80px -30px rgba(26,26,26,.4)!important;max-width:460px!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .mm-dlg .mm-shd{padding:24px 24px 4px!important}
@@ -136186,6 +136195,16 @@ html:not(.zz) body .mxm .mxm-card .mxs .tabs.dk button .cnt{margin-left:5px!impo
 html:has(.modal-layer.items-end) .mmx-layer>.drawer{opacity:0;transform:translateY(16px);pointer-events:none}
 html:has(.modal-layer.items-end) .mmx-layer>.shade{opacity:0}
 </style>
+<style id="mob-ui20">
+/* mob-ui20 (15 дек): тетрадь на телефоне на белом фоне (в цвет верхней полосы iPhone), задания — светло-серые карточки */
+html:not(.zz) body .mxwb-full,html:not(.zz) body .mxwb-full .wbwrap,html:not(.zz) body .mxwb-full .wbscroll,html:not(.zz) body .mxwb-full .wb{background:#FFFFFF!important;background-image:none!important}
+html:not(.zz) body .mxwb-full .wbtask{background:#F5F6F5!important;box-shadow:none!important}
+html:not(.zz) body .mxwb-full .wbopt,html:not(.zz) body .mxwb-full .wbchip,html:not(.zz) body .mxwb-full .wbslot:not(.ok){background:#FFFFFF!important}
+html:not(.zz) body .mxwb-full .wbbk{box-shadow:0 0 0 1px rgba(26,26,26,.08)!important}
+/* заявка «Я оплатил(а)» на «Сегодня» у преподавателя — персиковая карточка, как «Ждёт оплаты» */
+html:not(.zz) body .mxm .mxclaims{margin:0 0 12px}
+html:not(.zz) body .mxm .mxclaim{background:#FDEEE2!important;border-radius:26px}
+</style>
 
 <!--MB-CSS:END--><style id="mm-1312c">
 /* перетаскивание урока */
@@ -136312,28 +136331,17 @@ html:not(.zz):not(.zq) body .mmx:not(.mxm) .matbg .lessons .les .nb{font-size:20
 .mxw-done b{display:block;font-size:28px;font-weight:700;margin-top:20px}.mxw-done p{color:#777;margin-top:8px}
 .mxw-done .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:24px}
 .mxw-done .chips span{padding:6px 12px;border-radius:14px;font-size:22px;background:#DDF3E6}
-/* карточки слов живее (15 дек): карточка выезжает, ответ проявляется, уходит влево/вправо */
-.mxw-card{animation:mxwCardIn .32s cubic-bezier(.2,.8,.2,1);transition:transform .22s ease,opacity .22s ease,background .25s}
-.mxw-card:active{transform:scale(.985)}
-.mxw-card.out-r{transform:translateX(38%) rotate(5deg);opacity:0;background:#DDF3E6}
-.mxw-card.out-l{transform:translateX(-38%) rotate(-5deg);opacity:0;background:#FBE3D3}
-.mxw-card .big{transition:transform .3s cubic-bezier(.2,.8,.2,1)}
-.mxw-card.shown .big{transform:translateY(-6px) scale(.92)}
-.mxw-card.shown .py,.mxw-card.shown .ru,.mxw-card.shown .snd{animation:mxwUp .34s cubic-bezier(.2,.8,.2,1) both}
-.mxw-card.shown .ru{animation-delay:.05s}.mxw-card.shown .snd{animation-delay:.1s}
-.mxw-card .tap{animation:mxwPulse 2.4s ease-in-out infinite}
-.mxw-btns button{transition:transform .12s ease,filter .2s}
-.mxw-btns button:active{transform:scale(.96)}
-.mxw-qtop .bar i{transition:width .35s cubic-bezier(.2,.8,.2,1)}
-.mxw-done .ck{animation:mxwPop .5s cubic-bezier(.2,1.5,.4,1) both}
-.mxw-done b,.mxw-done p{animation:mxwUp .4s .12s cubic-bezier(.2,.8,.2,1) both}
-.mxw-done .chips span{animation:mxwUp .35s cubic-bezier(.2,.8,.2,1) both}
-.mxw-done .chips span:nth-child(2){animation-delay:.04s}.mxw-done .chips span:nth-child(3){animation-delay:.08s}.mxw-done .chips span:nth-child(4){animation-delay:.12s}.mxw-done .chips span:nth-child(5){animation-delay:.16s}.mxw-done .chips span:nth-child(n+6){animation-delay:.2s}
-@keyframes mxwCardIn{from{opacity:0;transform:translateY(18px) scale(.96)}to{opacity:1;transform:none}}
-@keyframes mxwUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-@keyframes mxwPop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
-@keyframes mxwPulse{0%,100%{opacity:1}50%{opacity:.45}}
-.mxtabin{animation:mxwUp .26s cubic-bezier(.2,.8,.2,1)}
+/* карточки слов (15 дек): короткие плавные переходы без сдвигов — ответ занимает место заранее */
+.mxw-card{animation:mxwFade .16s ease-out;transition:background .15s}
+.mxw-card .ans{display:flex;flex-direction:column;align-items:center;gap:6px;opacity:0;transition:opacity .16s ease-out;pointer-events:none}
+.mxw-card.shown .ans{opacity:1;pointer-events:auto}
+.mxw-card .tap{position:absolute;left:0;right:0;bottom:28%;text-align:center}
+.mxw-card{position:relative}
+.mxw-qtop .bar i{transition:width .25s ease-out}
+.mxw-done .ck{animation:mxwFade .2s ease-out}
+@keyframes mxwFade{from{opacity:0}to{opacity:1}}
+@keyframes mxwUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.mxtabin{animation:mxwFade .18s ease-out}
 @media (prefers-reduced-motion:reduce){.mxw-card,.mxw-card *,.mxw-done *,.mxtabin{animation:none!important;transition:none!important}}
 .theme-dark .mxw,.theme-dark .mxw-run{color:#F5F5F5}.theme-dark .mxw-run{background:#1A1A1A}
 .theme-dark .mxw-card,.theme-dark .mxw-bk,.theme-dark .mxw-go.soft,.theme-dark .mxw-btns .soft{background:#2A2A2A;color:#F5F5F5}
@@ -136346,6 +136354,25 @@ html:not(.zz):not(.zq) body .mm-layer .mm-w,html:not(.zz):not(.zq) body .mm-laye
 html:not(.zz) body .mmx .mxstats .st .btn{max-width:100%;white-space:normal;height:auto;min-height:30px;line-height:1.25;padding:6px 12px;text-align:left}
 /* короткие ответы (текст для чтения, три коротких варианта) и на телефоне идут в строку */
 @media (max-width:1023px){.wbwrap .t6 .wbopts,.wbwrap .wbopts.three{flex-direction:row!important;flex-wrap:wrap;align-items:center}.wbwrap .t6 .wbopt,.wbwrap .wbopts.three .wbopt{flex:0 0 auto;min-width:64px;text-align:center!important}}
+</style>
+<style id="wb-unify">
+/* тетрадь в одном масштабе с уроком учебника (15 дек) */
+html body .wb .wbbig{font-size:28px!important}
+html body .wb .wbopt{min-height:46px!important;font-size:17px!important;padding:0 16px!important}
+html body .wb .wbopt.zh,html body .wb .wbchip.zh,html body .wb .wbru.zh,html body .wb .wbsay.zh,html body .wb .wbsent,html body .wb .dl span:not(.wbn):not(.who),html body .wbwrap .wbq .wbzq{font-size:20px!important}
+html body .wb .wbopts.wbcol .wbopt{padding:10px 16px!important;justify-content:flex-start!important}
+html body .wb .wbopt .wbot{display:block;min-width:0}
+html body .wbwrap .wbopts:has(.wbopt.py){display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+html body .wb .wbopt.py{justify-content:center!important;padding:0 6px!important;white-space:nowrap;font-size:17px!important}
+html body .wb .wbpool .wbchip,html body .wb .wbbank .wbchip{font-size:20px!important;min-height:42px!important;height:42px!important}
+html body .wb .wbslots .wbslot,html body .wb .wbslot{font-size:19px!important;height:40px!important}
+html body .wbwrap .wbitem.wbtxt{text-indent:0!important;text-align:left!important;font-size:20px!important;line-height:1.8!important}
+html body .wbwrap .wbth b{font-size:16px!important}
+html body .wb .wbslots .wbtail{flex:1 1 0!important;display:flex!important;align-items:center;gap:6px;min-width:0}
+html body .wb .wbslots .wbtail .wbslot{flex:1 1 0!important}
+html body .wb .wbslots{padding-right:20px!important}
+html body .wb .wbslots .wbtail{position:relative}
+html body .wb .wbslots .wbtail .pm{position:absolute;left:100%;margin-left:4px;bottom:6px}
 </style>
 </head>
 <style>@media (max-width:639px){.mm-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;padding:3px;border-radius:20px}.mm-tabp{justify-content:center;padding:0 6px;font-size:13.5px;height:36px;border-radius:17px}.mm-hdr .mm-brand span{display:none}.mm-hdr .mm-brand img{width:30px;height:30px}.mm-im:has(>.mm-oneoff){display:flex;justify-content:center}}.mm-hdr-sp{width:40px;height:40px;flex:none}.mm-tsgw{display:grid;grid-template-columns:1fr 1fr;gap:2px;padding:3px;margin-bottom:14px;border-radius:18px;background:#F5F5F5}.mm-tsg{height:40px;border-radius:15px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;color:rgba(26,26,26,.55)}.mm-tsg.on{background:#FFFFFF;color:#2A2A2A;font-weight:600}</style>

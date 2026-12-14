@@ -64,6 +64,7 @@ function MBTToday({ open }) {
   return H.createElement(H.Fragment, null,
     H.createElement(MBHead, null),
     H.createElement(MBTitle, { t: "Сегодня", sub: MX.WDL[MX.wd(t)] + ", " + d.getDate() + " " + MX.MON[d.getMonth()] + (list.length ? " · " + MBlw(list.length) : ""), right: H.createElement(MBProfBtn, { onClick: () => nav.setTab("settings"), photo: n.settings.photo }) }),
+    H.createElement(MXClaims, { n, compact: true }),
     next ? H.createElement("button", { className: "mb-hero2", onClick: () => open(next) },
         H.createElement("span", { className: "lb" }, nowLive ? "Урок идёт сейчас" : until(next)),
         H.createElement("b", null, next.time),
@@ -206,10 +207,6 @@ function MBSToday({ onAvatar }) {
     study.length ? H.createElement("div", { className: "mb-cards" }, study) : null,
     sum ? H.createElement("div", { className: "mb-lbl" }, "Оплата") : null,
     sum ? H.createElement("div", { className: "mb-cards" }, H.createElement(MBCard, { cls: "peach", label: "К оплате · " + MBlw(waits.length), value: MX.rub(sum), onClick: () => nav.push({ render: () => H.createElement(MBSPay, { onBack: () => nav.pop() }) }), icon: "pay", right: H.createElement("span", { className: "mb-pill" }, "Оплатить") })) : null,
-    H.createElement("div", { className: "mb-lbl" }, "Неделя"),
-    H.createElement(MBDays, { wk, sel, setSel, has: (x) => occ.some((o) => o.date === x), onWeek: (k) => { const w = st(wk, 7 * k); setWk(w); setSel(w <= t && t <= st(w, 6) ? t : w); } }),
-    dayL.length ? H.createElement("div", { className: "mb-cards" }, dayL.map((o, i) => H.createElement(MBCard, { key: o.groupKey + i, cls: MB_CL[MBkey({ settings: n.settings, studentsById: { [n.child.id]: n.child } }, o)] || "lav", label: dayW(o.date), value: o.time + "–" + zi(o.time, o.duration || 45), sub: MBlessonTitle(o) !== "Урок" ? MBlessonTitle(o) : MBmin(o), onClick: () => openL(o) })))
-      : next && next.date === sel ? null : H.createElement("div", { className: "mb-dayno" }, dayW(sel) + " — уроков нет"),
     H.createElement("div", { style: { height: 110 } }));
 }
 /* текущий урок учебника ученика (для «Продолжить» на главной) */

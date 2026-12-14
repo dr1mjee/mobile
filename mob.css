@@ -345,3 +345,13 @@ html:not(.zz) body .mxm .mxm-card .mxs .tabs.dk button .cnt{margin-left:5px!impo
 html:has(.modal-layer.items-end) .mmx-layer>.drawer{opacity:0;transform:translateY(16px);pointer-events:none}
 html:has(.modal-layer.items-end) .mmx-layer>.shade{opacity:0}
 </style>
+<style id="mob-ui20">
+/* mob-ui20 (15 дек): тетрадь на телефоне на белом фоне (в цвет верхней полосы iPhone), задания — светло-серые карточки */
+html:not(.zz) body .mxwb-full,html:not(.zz) body .mxwb-full .wbwrap,html:not(.zz) body .mxwb-full .wbscroll,html:not(.zz) body .mxwb-full .wb{background:#FFFFFF!important;background-image:none!important}
+html:not(.zz) body .mxwb-full .wbtask{background:#F5F6F5!important;box-shadow:none!important}
+html:not(.zz) body .mxwb-full .wbopt,html:not(.zz) body .mxwb-full .wbchip,html:not(.zz) body .mxwb-full .wbslot:not(.ok){background:#FFFFFF!important}
+html:not(.zz) body .mxwb-full .wbbk{box-shadow:0 0 0 1px rgba(26,26,26,.08)!important}
+/* заявка «Я оплатил(а)» на «Сегодня» у преподавателя — персиковая карточка, как «Ждёт оплаты» */
+html:not(.zz) body .mxm .mxclaims{margin:0 0 12px}
+html:not(.zz) body .mxm .mxclaim{background:#FDEEE2!important;border-radius:26px}
+</style>
