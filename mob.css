@@ -352,6 +352,7 @@ html:not(.zz) body .mxwb-full .wbtask{background:#F5F6F5!important;box-shadow:no
 html:not(.zz) body .mxwb-full .wbopt,html:not(.zz) body .mxwb-full .wbchip,html:not(.zz) body .mxwb-full .wbslot:not(.ok){background:#FFFFFF!important}
 html:not(.zz) body .mxwb-full .wbbk{box-shadow:0 0 0 1px rgba(26,26,26,.08)!important}
 /* заявка «Я оплатил(а)» на «Сегодня» у преподавателя — персиковая карточка, как «Ждёт оплаты» */
-html:not(.zz) body .mxm .mxclaims{margin:0 0 12px}
+html:not(.zz) body .mxm .mxclaims{margin:0 20px 12px}
+html:not(.zz) body .mxm .mxclaim{padding:20px 22px!important}
 html:not(.zz) body .mxm .mxclaim{background:#FDEEE2!important;border-radius:26px}
 </style>
