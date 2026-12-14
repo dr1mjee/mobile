@@ -320,3 +320,8 @@ html body .mxm .flex-col.items-start>.mm-cbub{align-self:flex-start!important}
 .mb-inp input{border:0;background:rgba(255,255,255,.75);border-radius:14px;height:44px;padding:0 14px;margin-top:8px;font:600 17px Inter,system-ui,sans-serif;color:#111;outline:none;width:100%;box-sizing:border-box}
 .mb-inp .mb-go{align-self:flex-end;margin-bottom:3px}
 </style>
+<style id="mob-ui18">
+/* mob-ui18: полоска прогресса в карточке («Слова») */
+.mb-card .tx .mb-cbar{display:block!important;height:5px!important;min-height:5px;flex:none;border-radius:3px;background:rgba(255,255,255,.75);margin-top:7px;overflow:hidden;max-width:220px}
+.mb-card .tx .mb-cbar i{display:block;height:5px;background:#3E9A6B;border-radius:3px}
+</style>

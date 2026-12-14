@@ -156,11 +156,11 @@ function MBTIncome() {
 }
 /* ===== УЧЕНИК ===== */
 /* одна стандартная карточка ученика: подпись, крупное значение, пояснение */
-const MB_CIC = { hw: '<path d="M6 4h9l3 3v13H6z"/><path d="M9 11h6M9 15h4"/>', pay: '<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18"/>', book: '<path d="M4 6c3-1.5 5.5-1.5 8 0v13c-2.5-1.5-5-1.5-8 0zM20 6c-3-1.5-5.5-1.5-8 0v13c2.5-1.5 5-1.5 8 0z"/>', ok: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', cal: '<rect x="4" y="5.5" width="16" height="14" rx="3"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>', chat: '<path d="M5 6.5A2.5 2.5 0 0 1 7.5 4h9A2.5 2.5 0 0 1 19 6.5v7a2.5 2.5 0 0 1-2.5 2.5H11l-4 3.5V16h0A2 2 0 0 1 5 14z"/>', plus: '<path d="M12 6v12M6 12h12"/>' };
-function MBCard({ cls, label, value, sub, onClick, right, icon }) {
+const MB_CIC = { hw: '<path d="M5.5 4.5h11a2 2 0 0 1 2 2v13h-11a2 2 0 0 1-2-2z"/><path d="M5.5 8h-1M5.5 12h-1M5.5 16h-1M10 9h5M10 12.5h5"/>', words: '<rect x="3.5" y="7" width="13" height="13" rx="2.5"/><path d="M7.5 7V6a2.5 2.5 0 0 1 2.5-2.5h8A2.5 2.5 0 0 1 20.5 6v8a2.5 2.5 0 0 1-2.5 2.5h-1.5"/><path d="M7 13.5h6"/>', pay: '<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18"/>', book: '<path d="M4 6c3-1.5 5.5-1.5 8 0v13c-2.5-1.5-5-1.5-8 0zM20 6c-3-1.5-5.5-1.5-8 0v13c2.5-1.5 5-1.5 8 0z"/>', ok: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', cal: '<rect x="4" y="5.5" width="16" height="14" rx="3"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>', chat: '<path d="M5 6.5A2.5 2.5 0 0 1 7.5 4h9A2.5 2.5 0 0 1 19 6.5v7a2.5 2.5 0 0 1-2.5 2.5H11l-4 3.5V16h0A2 2 0 0 1 5 14z"/>', plus: '<path d="M12 6v12M6 12h12"/>' };
+function MBCard({ cls, label, value, sub, onClick, right, icon, bar }) {
   return H.createElement(onClick ? "button" : "div", { className: "mb-card " + (cls || "") + (icon ? " wi" : ""), onClick },
     icon ? H.createElement("span", { className: "ic" }, H.createElement("svg", { viewBox: "0 0 24 24", dangerouslySetInnerHTML: { __html: MB_CIC[icon] } })) : null,
-    H.createElement("span", { className: "tx" }, H.createElement("span", { className: "lb" }, label), H.createElement("b", null, value), sub ? H.createElement("small", null, sub) : null),
+    H.createElement("span", { className: "tx" }, H.createElement("span", { className: "lb" }, label), H.createElement("b", null, value), sub ? H.createElement("small", null, sub) : null, bar != null ? H.createElement("span", { className: "mb-cbar" }, H.createElement("i", { style: { width: Math.round(bar * 100) + "%" } })) : null),
     right || (onClick ? H.createElement("span", { className: "ar" }, "›") : null));
 }
 function MBlessonTitle(o) { return String((o.items[0] && o.items[0].topic) || "Урок").replace("Повторение · Повторение", "Повторение"); }
@@ -179,7 +179,9 @@ function MBSToday({ onAvatar }) {
   const tname = (n.settings.name || "").trim() || "Преподаватель";
   const first = String((n.child && n.child.name) || n.user.displayName || "").trim().split(/\s+/)[0];
   const waits = MXFwaits(n), sum = waits.reduce((a, l) => a + wE(n.child, l), 0);
-  const wbNow = MBSwb(n);
+  const wbNow = MBSwb(n), wAll = MXFwbAll(n);
+  const wHw = n.child && n.child.wbHw && n.child.wbHw.words && MXwWords(n.child.wbHw.key).length ? n.child.wbHw : null;
+  const wL = wHw ? MaoMat_READY[wHw.key] : null, wN = wHw ? MXwWords(wHw.key).length : 0, wK = wHw ? MXwKnown(wAll.data, n.child.id, wHw.key, (n.user && n.user.uid) || St()).size : 0;
   const cur = MBScur(n);
   const occ = sa(n.range(wk, st(wk, 6))).filter(live);
   const dayL = occ.filter((o) => o.date === sel && !(next && o.groupKey === next.groupKey && o.date === next.date));
@@ -189,6 +191,7 @@ function MBSToday({ onAvatar }) {
   const wbN = wbNow ? String(wbNow.key.split(":")[0]).replace(/\D+/g, "") : "";
   const study = [
     wbNow ? H.createElement(MBCard, { key: "hw", cls: "yel", label: "Тетрадь " + wbN + " · " + (wbNow.L.num ? "урок " + wbNow.L.num : "повторение"), value: wbNow.L.titleRu || "Выполнить задание", onClick: () => MBSopenWB(n, nav, wbNow), icon: "hw", right: H.createElement("span", { className: "mb-pill" }, "Задано") }) : null,
+    wL ? H.createElement(MBCard, { key: "w", cls: "mint", label: "Слова · " + (wL.num ? "урок " + wL.num : "повторение"), value: "Выучено " + wK + " из " + wN, bar: wN ? wK / wN : 0, onClick: () => nav.push({ render: () => H.createElement(MXWordsPage, { n, L: wL, onBack: () => nav.pop() }) }), icon: "words", right: H.createElement("span", { className: "mb-pill" }, wK >= wN ? "Готово" : "Задано") }) : null,
     cur ? H.createElement(MBCard, { key: "tb", cls: "sky", label: "Учебник " + cur.num + " · " + (cur.L.label === "Повторение" ? "повторение" : cur.L.label.toLowerCase()), value: cur.L.ru || cur.L.label, onClick: () => cur.R ? MaoMat_openLesson(nav, cur.R, !0) : nav.setTab("materials"), icon: "book", right: H.createElement("span", { className: "mb-pill" }, "Сейчас") }) : null].filter(Boolean);
   return H.createElement(H.Fragment, null,
     H.createElement(MBHead, null),
