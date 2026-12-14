@@ -127,7 +127,7 @@ function MBTChat({ open }) {
       return H.createElement("button", { key: s2.id, className: "mb-ln mb-chat" + (u ? " new" : ""), onClick: () => { setSel(s2.id); setCard(false); } },
         H.createElement(MBAv, { photo: s2.photo, tone: tones[s2.id] }),
         H.createElement("span", { className: "mb-n" }, H.createElement("span", { className: "r1" }, H.createElement("b", null, s2.name), H.createElement("small", null, m ? when(m.at) : "")),
-          H.createElement("span", { className: "r2" }, H.createElement("small", null, m ? (m.from === "teacher" ? "Вы: " : "") + (m.text || "Фото") : "Нет сообщений"), u ? H.createElement("em", null, u) : null)));
+          H.createElement("span", { className: "r2" }, H.createElement("small", null, m ? (m.from === "teacher" ? "Вы: " : "") + (m.deleted ? "Сообщение удалено" : m.text || "Фото") : "Нет сообщений"), u ? H.createElement("em", null, u) : null)));
     })) : H.createElement("div", { className: "mb-cards" }, H.createElement(MBCard, { cls: "lav", label: "Чат", value: "Учеников пока нет", sub: "Нажмите +, чтобы добавить", onClick: () => setAdd(true) })),
     H.createElement("div", { style: { height: 110 } }),
     add ? c.jsx(Cx, { onClose: () => setAdd(false), onCreated: (id) => setSel(id) }) : null);
@@ -168,7 +168,8 @@ function MBlessonTitle(o) { return String((o.items[0] && o.items[0].topic) || "�
 const MBF_TABS = [["home", "Главная", "home"], ["materials", "Учёба", "book"], ["messages", "Чат", "chat"]];
 function MBSwb(n) {
   const wbD = MXFwb(n), cur = MXWBcur(n);
-  return cur && !(wbD.data || []).some((x) => x.key === cur.key && x.studentId === n.child.id) ? cur : null;
+  /* «Задано» — только то, что преподаватель задал (если задал одни слова, карточки тетради нет) */
+  return cur && cur.hw && !(wbD.data || []).some((x) => x.key === cur.key && x.studentId === n.child.id) ? cur : null;
 }
 function MBSopenWB(n, nav, w) { nav.push({ render: () => H.createElement(MXWBLesson, { L: w.L, d: w.d, onBack: () => nav.pop(), onSubmit: (res) => MXWBsubmit(n, w.L, res) }) }); }
 function MBSToday({ onAvatar }) {
