@@ -132199,7 +132199,7 @@ function MXWBScroll({ children }) {
 function MXWBLesson(p) { return H.createElement(MXWBScroll, null, H.createElement(MXWBLessonIn, p)); }
 function MXWBDetail(p) { return H.createElement(MXWBScroll, null, H.createElement(MXWBDetailIn, p)); }
 function MXWBLessonIn({ L, d, onBack, onSubmit, preview }) {
-  const T = H.useMemo(() => { const t = MXWBtasks(L, d); if (!MXWB_SR && !MXWB_CANREC) t[5] = []; return t; }, [L.key]);
+  const T = H.useMemo(() => { const t = MXWBtasks(L, d); t[5] = []; /* «Прочитайте вслух» убрано (15 дек): автопроверки голоса на iPhone нет */ return t; }, [L.key]);
   const [S, setS] = H.useState({ done: {}, miss: {}, fill: {}, build: {}, speak: {}, audio: {} });
   const [sent, setSent] = H.useState(null);
   const [busy, setBusy] = H.useState(false);
@@ -134510,7 +134510,7 @@ div:has(>.mm-txk) .mm-txk{line-height:1}
 .theme-dark .mmx .mxls-card .btn.wh{background:#FFFFFF;color:#2A2A2A}
 .theme-dark .mmx .oldview:has(.mxls){color:#F5F5F5;--ink:#F5F5F5}.theme-dark .mmx .mxls-head h1{color:#F5F5F5}
 .theme-dark .mmx .mxls-card .btn.dark{background:#2A2A2A;color:#FFFFFF}.theme-dark .mmx .mxls .btn.red{color:#AF5767}
-</style><script>(function(){var B="1797270736";try{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(v&&v!==B&&sessionStorage.getItem("mmxv")!==v){sessionStorage.setItem("mmxv",v);location.reload()}})}catch(e){}})()</script><style id="mmx-1203">
+</style><script>(function(){var B="1797271110";try{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(v&&v!==B&&sessionStorage.getItem("mmxv")!==v){sessionStorage.setItem("mmxv",v);location.reload()}})}catch(e){}})()</script><style id="mmx-1203">
 @media (min-width:0px){
 .mm-dlg{background:linear-gradient(165deg,#C8C8C8 0%,#DDDDDD 45%,#F1F3F5 100%)!important;border:0!important;border-radius:28px!important;box-shadow:0 30px 80px -30px rgba(26,26,26,.4)!important;max-width:460px!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .mm-dlg .mm-shd{padding:24px 24px 4px!important}
