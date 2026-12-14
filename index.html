@@ -132414,9 +132414,9 @@ function MXWordsPage({ n, L, onBack }) {
   const start = (pool) => setRun(pool.slice(0, 10));
   return Dc.createPortal(H.createElement("div", { className: "mxw-page" }, H.createElement("div", { className: "mxw" },
     H.createElement("div", { className: "mxw-hd" }, H.createElement("button", { className: "mxw-bk", "aria-label": "Назад", onClick: onBack, dangerouslySetInnerHTML: { __html: '<svg viewBox="0 0 24 24"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>' } }), H.createElement("div", null, H.createElement("b", null, "Слова · " + (L.num ? "урок " + L.num : "повторение")), H.createElement("small", null, L.titleRu))),
-    H.createElement("div", { className: "mxw-sum" }, H.createElement("b", null, known.size + " из " + W.length), H.createElement("span", null, " выучено"), H.createElement("i", { className: "bar" }, H.createElement("i", { style: { width: (W.length ? known.size / W.length * 100 : 0) + "%" } }))),
-    left.length ? H.createElement("button", { className: "mxw-go", onClick: () => start(left) }, "Учить " + Math.min(10, left.length) + " " + MX.plural(Math.min(10, left.length), "слово", "слова", "слов").replace(/^\d+\s/, ""))
-      : H.createElement("button", { className: "mxw-go soft", onClick: () => start(W.slice().sort(() => Math.random() - 0.5)) }, "Повторить слова"),
+    H.createElement("div", { className: "mxw-sum" + (left.length ? "" : " all") }, H.createElement("span", { className: "lb" }, left.length ? "Выучено" : "Все слова выучены"), H.createElement("b", null, known.size + " из " + W.length), H.createElement("i", { className: "bar" }, H.createElement("i", { style: { width: (W.length ? known.size / W.length * 100 : 0) + "%" } })),
+      left.length ? H.createElement("button", { className: "mxw-go", onClick: () => start(left) }, "Учить " + Math.min(10, left.length) + " " + MX.plural(Math.min(10, left.length), "слово", "слова", "слов").replace(/^\d+\s/, ""))
+        : H.createElement("button", { className: "mxw-go", onClick: () => start(W.slice().sort(() => Math.random() - 0.5)) }, "Повторить слова")),
     H.createElement("div", { className: "mxw-list" }, W.map((w, i) => H.createElement("button", { key: i, className: "mxw-row", onClick: () => MXwSay(w) },
       H.createElement("span", { className: "h" }, w.h),
       H.createElement("span", { className: "t" }, H.createElement("span", { className: "p" }, w.py), H.createElement("span", { className: "r" }, String(w.ru || "").split(";")[0])),
@@ -134508,7 +134508,7 @@ div:has(>.mm-txk) .mm-txk{line-height:1}
 .theme-dark .mmx .mxls-card .btn.wh{background:#FFFFFF;color:#2A2A2A}
 .theme-dark .mmx .oldview:has(.mxls){color:#F5F5F5;--ink:#F5F5F5}.theme-dark .mmx .mxls-head h1{color:#F5F5F5}
 .theme-dark .mmx .mxls-card .btn.dark{background:#2A2A2A;color:#FFFFFF}.theme-dark .mmx .mxls .btn.red{color:#AF5767}
-</style><script>(function(){var B="1797272109";try{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(v&&v!==B&&sessionStorage.getItem("mmxv")!==v){sessionStorage.setItem("mmxv",v);location.reload()}})}catch(e){}})()</script><style id="mmx-1203">
+</style><script>(function(){var B="1797272831";try{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(v&&v!==B&&sessionStorage.getItem("mmxv")!==v){sessionStorage.setItem("mmxv",v);location.reload()}})}catch(e){}})()</script><style id="mmx-1203">
 @media (min-width:0px){
 .mm-dlg{background:linear-gradient(165deg,#C8C8C8 0%,#DDDDDD 45%,#F1F3F5 100%)!important;border:0!important;border-radius:28px!important;box-shadow:0 30px 80px -30px rgba(26,26,26,.4)!important;max-width:460px!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .mm-dlg .mm-shd{padding:24px 24px 4px!important}
@@ -136374,6 +136374,30 @@ html body .wb .wbslots{padding-right:20px!important}
 html body .wb .wbslots .wbtail{position:relative}
 html body .wb .wbslots .wbtail .pm{position:absolute;left:100%;margin-left:4px;bottom:6px}
 }
+</style>
+<style id="mxw-ui">
+/* «Слова» в стиле приложения (15 дек): пастельная карточка с кнопкой внутри, список без серых кружков, карточка занятия лавандовая, без чёрного */
+.mxw-sum{margin:18px 20px 0!important;padding:20px 22px 18px!important;border-radius:26px!important;background:linear-gradient(135deg,#DDF3E7,#E3F1EC)!important;color:#1F6B45!important}
+.mxw-sum .lb{display:block;font-size:15px;font-weight:600}
+.mxw-sum b{display:block;font-size:34px;font-weight:700;letter-spacing:-.5px;color:#111;margin-top:4px}
+.mxw-sum .bar{height:6px!important;border-radius:3px!important;margin-top:12px!important;background:rgba(255,255,255,.8)!important}
+.mxw-sum .bar i{display:block;height:100%;border-radius:3px;background:#3E9A6B;transition:width .3s ease-out}
+.mxw-sum .mxw-go{width:100%!important;margin:16px 0 0!important;height:50px!important;border-radius:25px!important;background:#FFFFFF!important;color:#1F6B45!important;font-size:16px!important}
+.mxw-list{margin:16px 20px 0;padding:2px 18px;border-radius:24px;background:#F7F7F5}
+.mxw-row{border-top:1px solid rgba(26,26,26,.06)!important;padding:12px 0!important}
+.mxw-row:first-child{border-top:0!important}
+.mxw-row .ok{background:transparent!important;width:22px!important;height:22px!important}
+.mxw-row .ok.on svg{stroke:#3E9A6B!important;width:18px!important;height:18px!important}
+.mxw-row .r{color:#1A1A1A}
+.mxw-card{background:linear-gradient(160deg,#EAE5FD,#E1ECFB)!important}
+.mxw-card .py{color:#43358A!important}
+.mxw-card .tap{color:#7A70B8!important}
+.mxw-card .snd{background:rgba(255,255,255,.8)!important;color:#43358A!important}
+.mxw-qtop .bar{background:#F1F1F1!important}
+.mxw-qtop .bar i{background:#3E9A6B!important}
+.mxw-btns .dark{background:#EAE5FD!important;color:#43358A!important}
+.mxw-btns .soft{background:#F3F3F3!important;color:#1A1A1A!important}
+.mxw-done .mxw-btns .dark{background:#DDF3E7!important;color:#1F6B45!important}
 </style>
 </head>
 <style>@media (max-width:639px){.mm-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;padding:3px;border-radius:20px}.mm-tabp{justify-content:center;padding:0 6px;font-size:13.5px;height:36px;border-radius:17px}.mm-hdr .mm-brand span{display:none}.mm-hdr .mm-brand img{width:30px;height:30px}.mm-im:has(>.mm-oneoff){display:flex;justify-content:center}}.mm-hdr-sp{width:40px;height:40px;flex:none}.mm-tsgw{display:grid;grid-template-columns:1fr 1fr;gap:2px;padding:3px;margin-bottom:14px;border-radius:18px;background:#F5F5F5}.mm-tsg{height:40px;border-radius:15px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;color:rgba(26,26,26,.55)}.mm-tsg.on{background:#FFFFFF;color:#2A2A2A;font-weight:600}</style>
