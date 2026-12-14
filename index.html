@@ -131522,12 +131522,12 @@ function SmX({ groupKey: gk }) {
 /* Домашнее задание = урок тетради (Workbook). Урок подбирается сам по учебнику, можно выбрать другой. */
 /* одинаковые подписи: «Учебник 2» и «Тетрадь 2» (для чужих учебников — их название) */
 function MXbookTag(tb, kind) { if (!tb) return ""; const n = String(MaoMat_label(tb)).replace(/\D+/g, ""); return /^mm_hy/.test(tb.id || "") ? (kind === "w" ? "Тетрадь " : "Учебник ") + n : tb.title; }
-/* домашнее задание ученика: строки «Тетрадь 2 · Урок 3 · …» и «Слова · Урок 3 · выучено 12 из 36» */
+/* домашнее задание ученика у преподавателя: коротко «Тетрадь 2 · Урок 3» и «Слова · Урок 3» */
 function MXhwLines(S, list) {
   const h = S && S.wbHw; if (!h || !h.key) return [];
   const out = [], L = MaoMat_READY[h.key];
   if (h.wb !== false && L) { const tb = MaoMat_tb(h.key.split(":")[0]); out.push(MXbookTag(tb, "w") + " · " + (L.num ? "Урок " + L.num : "Повторение")); }
-  if (h.words && L) { const W = MXwWords(h.key); if (W.length) out.push("Слова · " + (L.num ? "Урок " + L.num : "Повторение") + " · выучено " + MXwKnown(list, S.id, h.key).size + " из " + W.length); }
+  if (h.words && L) { const W = MXwWords(h.key); if (W.length) out.push("Слова · " + (L.num ? "Урок " + L.num : "Повторение")); }
   return out;
 }
 function MXwbLabel(key) { const L = MaoMat_READY[key]; if (!L) return ""; const tb = MaoMat_tb(key.split(":")[0]), x = MaoMat_lessonName(tb, +key.split(":")[1]); return MXbookTag(tb, "w") + " · " + x.label + (x.label !== "Повторение" && L.titleRu ? " · " + L.titleRu : ""); }
@@ -134457,7 +134457,7 @@ div:has(>.mm-txk) .mm-txk{line-height:1}
 .theme-dark .mmx .mxls-card .btn.wh{background:#FFFFFF;color:#2A2A2A}
 .theme-dark .mmx .oldview:has(.mxls){color:#F5F5F5;--ink:#F5F5F5}.theme-dark .mmx .mxls-head h1{color:#F5F5F5}
 .theme-dark .mmx .mxls-card .btn.dark{background:#2A2A2A;color:#FFFFFF}.theme-dark .mmx .mxls .btn.red{color:#AF5767}
-</style><script>(function(){var B="b1797257111";try{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(v&&v!==B&&sessionStorage.getItem("mmxv")!==v){sessionStorage.setItem("mmxv",v);location.reload()}})}catch(e){}})()</script><style id="mmx-1203">
+</style><script>(function(){var B="b1797257263";try{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(v&&v!==B&&sessionStorage.getItem("mmxv")!==v){sessionStorage.setItem("mmxv",v);location.reload()}})}catch(e){}})()</script><style id="mmx-1203">
 @media (min-width:0px){
 .mm-dlg{background:linear-gradient(165deg,#C8C8C8 0%,#DDDDDD 45%,#F1F3F5 100%)!important;border:0!important;border-radius:28px!important;box-shadow:0 30px 80px -30px rgba(26,26,26,.4)!important;max-width:460px!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .mm-dlg .mm-shd{padding:24px 24px 4px!important}
