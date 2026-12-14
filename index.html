@@ -131563,8 +131563,8 @@ function MXLessonBook({ occ, n, onEdit, onHw }) {
   const S = n.studentsById[B.studentId] || {}, wk = S.wbHw && S.wbHw.g === occ.groupKey ? S.wbHw.key : null;
   const row = (label, val, btn, fn) => H.createElement("div", { className: "sw" }, H.createElement("span", { style: { minWidth: 0, display: "flex", flexDirection: "column", gap: 2 } }, H.createElement("span", { className: "mute s13" }, label), H.createElement("span", { style: { whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" } }, val)), H.createElement("button", { className: "btn sm", style: { flexShrink: 0 }, onClick: fn }, btn));
   return H.createElement(H.Fragment, null,
-    row("Урок по учебнику", ln ? MXbookTag(tbk, "b") + " · " + ln.label + (ln.ru ? " · " + ln.ru : "") : "Не выбран", ln ? "Изменить" : "Выбрать", onEdit),
-    ...(wk && MXhwLines(S).length ? MXhwLines(S).map(([lb, v]) => H.createElement(H.Fragment, { key: lb }, row(lb, v, "Изменить", onHw))) : [row("Домашнее задание", "Не задано", "Задать", onHw)]));
+    row("Урок по учебнику", ln ? MXbookTag(tbk, "b") + " · " + ln.label + (ln.ru ? " · " + ln.ru : "") : "Не выбран", ln ? "Изменить" : "Добавить", onEdit),
+    ...(wk && MXhwLines(S).length ? MXhwLines(S).map(([lb, v]) => H.createElement(H.Fragment, { key: lb }, row(lb, v, "Изменить", onHw))) : [row("Домашнее задание", "Не задано", "Добавить", onHw)]));
 }
 /* ссылка на урок (VooV): всегда на виду в карточке урока */
 function MXMeetRow({ occ, off }) {
@@ -134458,7 +134458,7 @@ div:has(>.mm-txk) .mm-txk{line-height:1}
 .theme-dark .mmx .mxls-card .btn.wh{background:#FFFFFF;color:#2A2A2A}
 .theme-dark .mmx .oldview:has(.mxls){color:#F5F5F5;--ink:#F5F5F5}.theme-dark .mmx .mxls-head h1{color:#F5F5F5}
 .theme-dark .mmx .mxls-card .btn.dark{background:#2A2A2A;color:#FFFFFF}.theme-dark .mmx .mxls .btn.red{color:#AF5767}
-</style><script>(function(){var B="b1797257618";try{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(v&&v!==B&&sessionStorage.getItem("mmxv")!==v){sessionStorage.setItem("mmxv",v);location.reload()}})}catch(e){}})()</script><style id="mmx-1203">
+</style><script>(function(){var B="b1797257688";try{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(v&&v!==B&&sessionStorage.getItem("mmxv")!==v){sessionStorage.setItem("mmxv",v);location.reload()}})}catch(e){}})()</script><style id="mmx-1203">
 @media (min-width:0px){
 .mm-dlg{background:linear-gradient(165deg,#C8C8C8 0%,#DDDDDD 45%,#F1F3F5 100%)!important;border:0!important;border-radius:28px!important;box-shadow:0 30px 80px -30px rgba(26,26,26,.4)!important;max-width:460px!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .mm-dlg .mm-shd{padding:24px 24px 4px!important}
