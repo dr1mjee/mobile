@@ -3818,6 +3818,8 @@ function pM({inviteFromLink:n,teacherInvite:T}){const[e,t]=H.useState(n||T?"sign
    MaoMat_Z — для китайского текста, MaoMat_Xn — для русского текста со вставками иероглифов. */
 const MaoMat_PUNCT = /([，。？！、：；（）《》“”‘’…·?!,.:;()])/;
 const MaoMat_HALF = { "？": "?", "！": "!", "，": ",", "：": ":", "；": ";", "（": "(", "）": ")" };
+/* вариант ответа показывается без точки в конце; «？» и «！» остаются (15 дек). Данные и проверка не меняются */
+function MaoMat_noDot(o) { return String(o == null ? "" : o).replace(/。$/, ""); }
 function MaoMat_Z(text) {
   if (String(text).includes("→")) return MaoMat_arrows(text, (p) => MaoMat_Z(p));
   /* время «8:00» — двоеточие между цифрами не отделяем пробелом */
@@ -3826,12 +3828,12 @@ function MaoMat_Z(text) {
     .split(MaoMat_PUNCT)
     .filter((x) => x !== "")
     .map((x) => x.replace(/\uE000/g, ":"))
-    .map((x, i) =>
+    .map((x, i, all) =>
       MaoMat_PUNCT.test(x) && x.length === 1
         ? c.jsx(
             "span",
             {
-              className: "mm-p" + (x === "。" ? " mm-po" : ""),
+              className: "mm-p" + (x === "。" ? " mm-po" : "") + (i === all.length - 1 ? " mm-pe" : ""),
               style:
                 x === "（" || x === "(" || x === "《" || x === "“"
                   ? { marginLeft: "0.25em", marginRight: "0.05em" }
@@ -8510,13 +8512,13 @@ function MaoMat_MMMatch({ t, L, open }) {
           type: "button",
           onClick: () => selRow(qi),
           className: Te("mm-pm-card mm-pm3-q", selQ === qi && "sel", r.ok && "ok", bad && bad.q === qi && "mm-shake bad"),
-          children: [c.jsx(MaoMat_Num, { n: qi + 1, sm: !0 }), c.jsx("span", { className: "mm-zh mm-pm-t", children: MaoMat_Z(q) })],
+          children: [c.jsx(MaoMat_Num, { n: qi + 1, sm: !0 }), c.jsx("span", { className: "mm-zh mm-pm-t", children: MaoMat_Z(MaoMat_noDot(q)) })],
         }),
         r.ai === void 0 ? c.jsx("span", {}) : c.jsx("button", {
           type: "button",
           onClick: () => !r.ok && selOpt(r.ai),
           className: Te("mm-pm-card mm-pm3-a", !r.ok && selA === r.ai && "sel", r.ok && "ok", bad && bad.a === r.ai && "mm-shake bad"),
-          children: c.jsx("span", { className: "mm-zh mm-pm-t", children: MaoMat_Z(P.opts[r.ai]) }),
+          children: c.jsx("span", { className: "mm-zh mm-pm-t", children: MaoMat_Z(MaoMat_noDot(P.opts[r.ai])) }),
         }, "a" + r.ai),
       ] }, qi);
     }),
@@ -9468,7 +9470,7 @@ function MaoMat_Tasks({ L }) {
               style: isHint ? { borderColor: "#1A1A1A", boxShadow: "inset 0 0 0 1px #1A1A1A" } : void 0,
               className: Te("mm-opt", MaoMat_tfi(L, o) && "mm-opt-tf", isFl && "mm-shake", isOk && "mm-opt-ok", locked && !isOk && "mm-opt-off", isFl && "mm-opt-bad"),
               "aria-label": MaoMat_tfi(L, o) ? (o === "对" ? "верно" : "неверно") : void 0,
-              children: MaoMat_tfi(L, o) ? c.jsx("svg", { viewBox: "0 0 24 24", children: c.jsx("path", { d: MaoMat_tfi(L, o) }) }) : MaoMat_Z(o),
+              children: MaoMat_tfi(L, o) ? c.jsx("svg", { viewBox: "0 0 24 24", children: c.jsx("path", { d: MaoMat_tfi(L, o) }) }) : MaoMat_Z(MaoMat_noDot(o)),
             },
             oi + (isFl ? "_" + fl.n : ""),
           );
@@ -10559,7 +10561,7 @@ function MXWBdrag(e, el, onDrop) {
 }
 function MXWBshake(el) { if (!el) return; el.classList.remove("bad"); void el.offsetWidth; el.classList.add("bad"); setTimeout(() => el.classList.remove("bad"), 500); }
 function MXWBOpts({ opts, ans, done, onPick, zh, col, py }) {
-  return H.createElement("div", { className: "wbopts" + (col ? " wbcol" : "") + (done ? " fin" : "") + (!col && opts.length === 3 && opts.every((o) => [...o].length <= (zh ? 3 : 9)) ? " three" : "") }, opts.map((o, k) => H.createElement("button", { key: k, className: "wbopt" + (zh ? " zh" : "") + (py ? " py" : "") + (done && k === ans ? " ok" : ""), onClick: (e) => { if (done) return; if (k === ans) onPick(true); else { onPick(false); MXWBshake(e.currentTarget); } } }, H.createElement("span", { className: "wbot" }, zh ? MaoMat_Z(o) : o))));
+  return H.createElement("div", { className: "wbopts" + (col ? " wbcol" : "") + (done ? " fin" : "") + (!col && opts.length === 3 && opts.every((o) => [...o].length <= (zh ? 3 : 9)) ? " three" : "") }, opts.map((o, k) => H.createElement("button", { key: k, className: "wbopt" + (zh ? " zh" : "") + (py ? " py" : "") + (done && k === ans ? " ok" : ""), onClick: (e) => { if (done) return; if (k === ans) onPick(true); else { onPick(false); MXWBshake(e.currentTarget); } } }, H.createElement("span", { className: "wbot" }, zh ? MaoMat_Z(MaoMat_noDot(o)) : o))));
 }
 function MXWBPlayer({ lines }) {
   const L2 = H.useMemo(() => lines.map((l) => l[1]), [lines]);
@@ -10644,7 +10646,7 @@ function MXWBLessonIn({ L, d, onBack, onSubmit, preview }) {
   const shuf = (n, j) => { const a = [...Array(n).keys()]; const h = MXWBhash(L.key + j); for (let i = a.length - 1; i > 0; i--) { const r = (h * (i + 3)) % (i + 1); [a[i], a[r]] = [a[r], a[i]]; } if (a.every((x, i) => x === i)) a.push(a.shift()); return a; };
   const send = async () => { setBusy(true); try { await onSubmit({ score, total: max, parts, res: T.map((t, i) => i === 5 ? "" : t.map((_, j) => okOf(i, j) ? "1" : "0").join("")), speak: d.speak.map((_, j) => S.speak[j] == null ? null : S.speak[j]), speakAudio: d.speak.map((_, j) => (S.audio || {})[j] || null) }); setSent(true); } catch (e) { setFail(true); tt("Не получилось отправить. Попробуйте ещё раз"); } setBusy(false); };
   /* варианты: на всё задание одно решение — столбиком, если хоть один вариант не влезает в треть строки, иначе три равные плашки */
-  const colT = (i) => !!T[i] && T[i].some((it) => Array.isArray(it[1]) && it[1].some((o) => [...String(o)].length > (i ? 4 : 9)));
+  const colT = (i) => !!T[i] && T[i].some((it) => Array.isArray(it[1]) && it[1].some((o) => [...MaoMat_noDot(o)].length > (i ? 4 : 9)));
   const task = (i, kids) => !T[i] || !T[i].length ? null : H.createElement("section", { key: i, className: "wbtask t" + i }, H.createElement("div", { className: "wbth" }, H.createElement("span", { className: "tn" }, MXWBnum(T, i)), H.createElement("b", null, MXWB_TITLES[i])), kids);
   return H.createElement("div", { className: "wb" }, head, H.createElement("div", { className: "wbprog" }, H.createElement("i", { style: { width: doneN / total * 100 + "%" } })),
     task(0, T[0].map((it, j) => H.createElement("div", { key: j, className: "wbitem" }, H.createElement("div", { className: "wbq" }, H.createElement("span", { className: "wbn" }, j + 1), H.createElement("span", { className: "wbbig zh" }, it[0])), H.createElement(MXWBOpts, { opts: it[1], ans: it[2], done: isDone(0, j), onPick: (ok) => mark("0_" + j, ok), py: true, col: colT(0) })))),
@@ -12979,7 +12981,7 @@ div:has(>.mm-txk) .mm-txk{line-height:1}
 .theme-dark .mmx .mxls-card .btn.wh{background:#FFFFFF;color:#2A2A2A}
 .theme-dark .mmx .oldview:has(.mxls){color:#F5F5F5;--ink:#F5F5F5}.theme-dark .mmx .mxls-head h1{color:#F5F5F5}
 .theme-dark .mmx .mxls-card .btn.dark{background:#2A2A2A;color:#FFFFFF}.theme-dark .mmx .mxls .btn.red{color:#AF5767}
-</style><script>(function(){var B="1797308536";try{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(v&&v!==B&&sessionStorage.getItem("mmxv")!==v){sessionStorage.setItem("mmxv",v);location.reload()}})}catch(e){}})()</script><style id="mmx-1203">
+</style><script>(function(){var B="1797309203";try{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(v&&v!==B&&sessionStorage.getItem("mmxv")!==v){sessionStorage.setItem("mmxv",v);location.reload()}})}catch(e){}})()</script><style id="mmx-1203">
 @media (min-width:0px){
 .mm-dlg{background:linear-gradient(165deg,#C8C8C8 0%,#DDDDDD 45%,#F1F3F5 100%)!important;border:0!important;border-radius:28px!important;box-shadow:0 30px 80px -30px rgba(26,26,26,.4)!important;max-width:460px!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .mm-dlg .mm-shd{padding:24px 24px 4px!important}
@@ -14916,8 +14918,8 @@ html:not(.zz):not(.zq):not(.zy) body .wbwrap .wb .wbslot{place-items:center!impo
 </style>
 <style id="mm-pmark">
 /* плашки с ответами: знак в конце не добавляет пустоты справа — поля слева и справа одинаковые */
-html body :is(.mm-opt,.wbot,.mm-pm3-a)>.mm-p:last-child{margin-right:0!important}
-html body :is(.mm-opt,.wbot,.mm-pm3-a)>.mm-po:last-child{margin-right:-.58em!important}
+html body :is(.mm-opt,.wbot,.mm-pm-t)>.mm-p.mm-pe{margin-right:0!important}
+html body :is(.mm-opt,.wbot,.mm-pm-t)>.mm-po.mm-pe{margin-right:-.58em!important}
 </style>
 <style id="mxw-ui">
 /* «Слова» в стиле приложения (15 дек): пастельная карточка с кнопкой внутри, список без серых кружков, карточка занятия лавандовая, без чёрного */
