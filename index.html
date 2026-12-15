@@ -9899,7 +9899,7 @@ function SmX({ groupKey: gk }) {
   const wbs = act.map((O) => [O, e.studentsById[O.studentId]]).filter(([O, X]) => X && X.wbHw && X.wbHw.g === gk);
   const homework = H.createElement("section", { className: "mxls-card sky" },
     H.createElement("h2", null, "Домашнее задание", !off && wbs.length ? H.createElement("button", { className: "btn wh sm", onClick: () => setDlg("wb") }, "Изменить") : null),
-    wbs.length ? H.createElement("div", { className: "mxls-rows" }, wbs.map(([O, X]) => H.createElement("div", { key: O.id, className: "sw" }, H.createElement("span", { className: "mxls-hwt" }, MXhwLines(X).map((v, i) => H.createElement("b", { key: i }, v)), single ? null : H.createElement("small", null, X.name)))))
+    wbs.length ? H.createElement("div", { className: "mxls-rows" }, wbs.map(([O, X]) => H.createElement("div", { key: O.id, className: "sw" }, H.createElement("span", { className: "mxls-hwt" }, H.createElement("span", { className: "mxhwgrid" }, MXhwLines(X).map(([lb, v]) => H.createElement(H.Fragment, { key: lb }, H.createElement("b", null, lb), H.createElement("b", null, v)))), single ? null : H.createElement("small", null, X.name)))))
       : H.createElement("div", { className: "sw" }, H.createElement("span", { className: "mute" }, "Не задано"), !off ? H.createElement("button", { className: "btn dark", onClick: () => setDlg("wb") }, "Задать") : null));
   const statusCard = off
     ? H.createElement("section", { className: "mxls-card peach" }, H.createElement("div", { className: "sw" },
@@ -9940,14 +9940,14 @@ function SmX({ groupKey: gk }) {
 /* Домашнее задание = урок тетради (Workbook). Урок подбирается сам по учебнику, можно выбрать другой. */
 /* одинаковые подписи: «Учебник 2» и «Тетрадь 2» (для чужих учебников — их название) */
 function MXbookTag(tb, kind) { if (!tb) return ""; const n = String(MaoMat_label(tb)).replace(/\D+/g, ""); return /^mm_hy/.test(tb.id || "") ? (kind === "w" ? "Тетрадь " : "Учебник ") + n : tb.title; }
-/* домашнее задание у преподавателя — одно на всё: строки «Тетрадь 2 · Урок 3» и «Слова · Урок 4» под общим заголовком (15 дек) */
+/* домашнее задание у преподавателя — одно на всё: пары [«Тетрадь 2», «Урок 3»] и [«Слова», «Урок 4»] (15 дек) */
 function MXhwLines(S, list) {
   const h = S && S.wbHw; if (!h || !h.key) return [];
   const L = MaoMat_READY[h.key]; if (!L) return [];
   const id = h.key.split(":")[0], tb = MaoMat_tb(id), u = MXlblK(h.key), out = [];
-  if (h.wb !== false) out.push(MXbookTag(tb, "w") + " · " + u);
+  if (h.wb !== false) out.push([MXbookTag(tb, "w"), u]);
   const wk = MXhwWKey(h), WL = MaoMat_READY[wk];
-  if (h.words && MXwWords(wk).length) out.push("Слова · " + MXlblK(wk));
+  if (h.words && MXwWords(wk).length) out.push(["Слова", MXlblK(wk)]);
   return out;
 }
 function MXlbl(tb, num) { const x = MaoMat_lessonName(tb, num); if (x.label !== "Повторение") return x.label; const r = /(\d+\s*[–-]\s*\d+)/.exec(String(x.ru || "")); return "Повторение" + (r ? " " + r[1].replace(/\s/g, "").replace("-", "–") : ""); }
@@ -10008,10 +10008,11 @@ function MXWBAssign({ students, groupKey, onClose }) {
 function MXLessonBook({ occ, n, onEdit, onHw }) {
   const B = occ.items[0], pos = B.pos && B.pos.book ? B.pos : null, tbk = pos ? MaoMat_tb(pos.book) : null, ln = pos && tbk ? MaoMat_lessonName(tbk, pos.num) : null;
   const S = n.studentsById[B.studentId] || {}, wk = S.wbHw && S.wbHw.g === occ.groupKey ? S.wbHw.key : null;
-  const row = (label, val, btn, fn) => H.createElement("div", { className: "sw" }, H.createElement("span", { style: { minWidth: 0, display: "flex", flexDirection: "column", gap: 2 } }, H.createElement("span", { className: "mute s13" }, label), H.createElement("span", { style: { whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" } }, Array.isArray(val) ? val.map((v) => H.createElement("span", { key: v, style: { display: "block", lineHeight: 1.45, overflow: "hidden", textOverflow: "ellipsis" } }, v)) : val)), H.createElement("button", { className: "btn sm", style: { flexShrink: 0 }, onClick: fn }, btn));
+  const row = (label, val, btn, fn) => H.createElement("div", { className: "sw" }, H.createElement("span", { style: { minWidth: 0, display: "flex", flexDirection: "column", gap: 2 } }, H.createElement("span", { className: "mute s13" }, label), H.createElement("span", { style: { whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" } }, val)), H.createElement("button", { className: "btn sm", style: { flexShrink: 0 }, onClick: fn }, btn));
   return H.createElement(H.Fragment, null,
     row("Урок по учебнику", ln ? MXbookTag(tbk, "b") + " · " + MXlbl(tbk, pos.num) : "Не выбран", ln ? "Изменить" : "Добавить", onEdit),
-    wk && MXhwLines(S).length ? row("Домашнее задание", MXhwLines(S), "Изменить", onHw) : row("Домашнее задание", "Не задано", "Добавить", onHw));
+    /* задано: две колонки «подпись — урок» той же высоты, что и соседние карточки */
+    wk && MXhwLines(S).length ? H.createElement("div", { className: "sw" }, H.createElement("span", { className: "mxhwcols" }, MXhwLines(S).map(([lb, v]) => H.createElement("span", { key: lb }, H.createElement("span", { className: "mute s13" }, lb), H.createElement("span", { className: "v" }, v.replace(/^Повторение (?=\d)/, "Повтор "))))), H.createElement("button", { className: "btn sm", style: { flexShrink: 0 }, onClick: onHw }, "Изменить")) : row("Домашнее задание", "Не задано", "Добавить", onHw));
 }
 /* ссылка на урок (VooV): всегда на виду в карточке урока */
 function MXMeetRow({ occ, off }) {
@@ -12981,7 +12982,7 @@ div:has(>.mm-txk) .mm-txk{line-height:1}
 .theme-dark .mmx .mxls-card .btn.wh{background:#FFFFFF;color:#2A2A2A}
 .theme-dark .mmx .oldview:has(.mxls){color:#F5F5F5;--ink:#F5F5F5}.theme-dark .mmx .mxls-head h1{color:#F5F5F5}
 .theme-dark .mmx .mxls-card .btn.dark{background:#2A2A2A;color:#FFFFFF}.theme-dark .mmx .mxls .btn.red{color:#AF5767}
-</style><script>(function(){var B="1797309608";try{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(v&&v!==B&&sessionStorage.getItem("mmxv")!==v){sessionStorage.setItem("mmxv",v);location.reload()}})}catch(e){}})()</script><style id="mmx-1203">
+</style><script>(function(){var B="1797310179";try{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(v&&v!==B&&sessionStorage.getItem("mmxv")!==v){sessionStorage.setItem("mmxv",v);location.reload()}})}catch(e){}})()</script><style id="mmx-1203">
 @media (min-width:0px){
 .mm-dlg{background:linear-gradient(165deg,#C8C8C8 0%,#DDDDDD 45%,#F1F3F5 100%)!important;border:0!important;border-radius:28px!important;box-shadow:0 30px 80px -30px rgba(26,26,26,.4)!important;max-width:460px!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .mm-dlg .mm-shd{padding:24px 24px 4px!important}
@@ -14913,6 +14914,12 @@ html:not(.zz):not(.zq):not(.zy) body .wbwrap .wb .wbopt{display:flex!important;a
 html:not(.zz):not(.zq):not(.zy) body .wbwrap .wb .wbopts.wbcol .wbopt{padding:8px 16px!important;justify-content:flex-start!important;text-align:left!important}
 html:not(.zz):not(.zq):not(.zy) body .wbwrap .wb .wbchip,html:not(.zz):not(.zq):not(.zy) body>.wbghost{display:inline-flex!important;align-items:center!important;justify-content:center!important;text-align:center!important;line-height:1!important;padding-top:0!important;padding-bottom:0!important;box-sizing:border-box}
 html:not(.zz):not(.zq):not(.zy) body .wbwrap .wb .wbslot{place-items:center!important;text-align:center!important;line-height:1!important}
+</style>
+<style id="mm-hwcols">
+.mxhwcols{flex:1;min-width:0;display:grid;grid-template-columns:repeat(2,minmax(0,auto));justify-content:start;column-gap:24px}
+.mxhwcols>span{min-width:0;display:flex;flex-direction:column;gap:2px}
+.mxhwcols .v{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mxhwgrid{display:grid;grid-template-columns:auto 1fr;gap:4px 16px}.mmx .mxls-hwt .mxhwgrid b{margin:0}
 </style>
 <style id="mm-pmark">
 /* плашки с ответами: знак в конце не добавляет пустоты справа — поля слева и справа одинаковые */
