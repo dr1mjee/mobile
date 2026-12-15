@@ -356,3 +356,19 @@ html:not(.zz) body .mxm .mxclaims{margin:0 20px 12px}
 html:not(.zz) body .mxm .mxclaim{padding:20px 22px!important}
 html:not(.zz) body .mxm .mxclaim{background:#FDEEE2!important;border-radius:26px}
 </style>
+<style id="mob-ui21">
+/* mob-ui21 (15 дек): урок учебника на телефоне — как тетрадь: белый фон в цвет верхней полосы iPhone, серые карточки, белые поля внутри */
+html:not(.zz):not(.zq):not(.zy) body .mm-layer:not(.mxwb-full):not(.mm-show),html:not(.zz):not(.zq):not(.zy) body .mm-fog,html:not(.zz):not(.zq):not(.zy) body .fixed.inset-0:has(>.mm-fog){background:#FFFFFF!important;background-image:none!important}
+html:not(.zz):not(.zq):not(.zy) body .mm-layer:not(.mm-show) :is(.mm-wt,.mm-gblock,.mm-tbox,.mm-tcard){background:#F5F6F5!important;box-shadow:none!important}
+html:not(.zz):not(.zq):not(.zy) body .mm-layer:not(.mm-show) :is(.mm-gblock .mm-ex,.mm-tcard .mm-field,.mm-tcard .mm-slot-empty,.mm-tcard .mm-pm-card:not(.ok),.mm-tcard .font-zh.bg-white,.mm-tcard .mm-opt:not(.mm-opt-ok):not(.mm-opt-bad)){background:#FFFFFF!important}
+html:not(.zz):not(.zq):not(.zy) body .mm-layer:not(.mm-show) .mm-tcard .mm-player{background:transparent!important;border-color:transparent!important;box-shadow:none!important}
+html:not(.zz):not(.zq):not(.zy) body .mm-layer:not(.mm-show) .mm-tcard .mm-num-sm{background:#EBEDEB!important}
+html:not(.zz):not(.zq):not(.zy) body .mm-layer:not(.mm-show) .mm-tcard .mm-opt.mm-opt-ok{background:#DDF3E7!important}
+html:not(.zz):not(.zq):not(.zy) body .mm-layer:not(.mm-show) .wbbk{box-shadow:0 0 0 1px rgba(26,26,26,.08)!important}
+html:not(.zz):not(.zq):not(.zy) body .wbwrap .wb .wbopt.py{padding-bottom:4px!important;padding-top:10px!important}
+/* «Составьте предложение»: четыре равные ячейки в строке, пятая — на следующей; знак в конце не выходит за поле */
+html:not(.zz):not(.zq):not(.zy) body .wbwrap .wb .wbslots{flex-wrap:wrap!important;gap:8px!important;padding-right:0!important}
+html:not(.zz):not(.zq):not(.zy) body .wbwrap .wb .wbslots .wbslot{flex:0 0 auto!important;width:auto!important;min-width:min(calc((100vw - 114px)/4),84px)!important;max-width:none!important;padding:0 4px!important;box-sizing:border-box}
+html:not(.zz):not(.zq):not(.zy) body .wbwrap .wb .wbslots .wbtail{flex:0 0 auto!important;gap:4px!important}
+html:not(.zz):not(.zq):not(.zy) body .wbwrap .wb .wbslots .wbtail .pm{position:static!important;margin:0!important;width:14px}
+</style>

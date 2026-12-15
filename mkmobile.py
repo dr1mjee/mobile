@@ -8,7 +8,7 @@
 
 Порядок после правок экранов: sync → проверить → build → запушить оба репозитория.
 В кабинете стили обёрнуты в @media (max-width:1023px) (там же, где MXuseMob), в мобильной версии — без обёртки."""
-import sys, os, re, shutil, time
+import sys, os, re, shutil, time, json, subprocess, tempfile
 here = os.path.dirname(os.path.abspath(__file__))
 JS_A, JS_B = '/*MB-SCREENS:BEGIN*/', '/*MB-SCREENS:END*/'
 CSS_A, CSS_B = '<!--MB-CSS:BEGIN-->', '<!--MB-CSS:END-->'
@@ -31,15 +31,33 @@ def sync(CL):
     s = put_between(s, CSS_A, CSS_B, '\n' + css_wrapped(read(os.path.join(here, 'mob.css'))) + '\n', '</head>')
     open(p, 'w', encoding='utf-8').write(s); print('sync ok')
 
+def strip_foreign(s):
+    """Чужие учебники (Боя, Bridge, Developing…) на телефоне не показываются, а весят больше половины страницы.
+    Из мобильной сборки они убираются; их вклад в общий словарь (перевод по нажатию) считается заранее и остаётся."""
+    m = re.search(r'^const MaoMat_ALL = \[(.*?)\];?$', s, re.S | re.M); names = re.findall(r'\w+', m.group(1)); defs = []
+    for n in names:
+        d = re.search(r'^const ' + n + r' = \{.*?^\};?\n', s, re.S | re.M)
+        assert d and len(re.findall(r'\b' + n + r'\b', s)) == 2, n
+        defs.append(d.group(0))
+    dic = re.search(r'^const MaoMat_DICT = \{.*?\};\n', s, re.M).group(0)
+    parts = ''.join(re.search(r'^const ' + n + r' = \{.*?^\};?\n', s, re.S | re.M).group(0) for n in re.findall(r'\.\.\.(\w+)', dic))
+    a = s.index('const MaoMat_BASE = '); b = s.index('MaoMat_ALL.forEach((L) => {', a)
+    with tempfile.NamedTemporaryFile('w', suffix='.js', delete=False, encoding='utf-8') as f:
+        f.write(parts + dic + ''.join(defs) + m.group(0) + '\n' + s[a:b] + '\nprocess.stdout.write(JSON.stringify(MaoMat_DICT));')
+    full = subprocess.run(['node', f.name], stdout=subprocess.PIPE, text=True, check=True).stdout; os.unlink(f.name); json.loads(full)
+    for d in defs: s = s.replace(d, '', 1)
+    s = s.replace(dic, 'const MaoMat_DICT = JSON.parse(' + json.dumps(full, ensure_ascii=False).replace('</', '<\\/') + ');\n', 1)
+    return s.replace(m.group(0), 'const MaoMat_ALL = [];', 1)
+
 def build(CL, MO):
-    s = read(os.path.join(CL, 'index.html'))
+    s = strip_foreign(read(os.path.join(CL, 'index.html')))
     def rep(a, b, n=1):
         nonlocal s
         assert s.count(a) == n, (s.count(a), a[:90]); s = s.replace(a, b)
     # стили без обёртки: мобильная версия всегда телефонная (и в колонке 480 px на ПК)
     i, j = s.index(CSS_A), s.index(CSS_B)
     s = s[:i + len(CSS_A)] + '\n' + read(os.path.join(here, 'mob.css')) + '\n' + s[j:]
-    s = s.replace('"audio/', '"https://class.maomao-school.com/audio/')
+    s = s.replace('"audio/', '"https://class.maomao-school.com/audio/')  # звук лежит в кабинете
     rep('function MXuseMob() {\n  const q = "(max-width: 1023px)";', 'function MXuseMob() {\n  return true;\n  const q = "(max-width: 1023px)";')
     rep('function MaoMat_isWide() {\n  return', 'function MaoMat_isWide() {\n  return false;\n  return')
     rep(', next.meetUrl ? H.createElement("a", { className: "mxm-bk", href: next.meetUrl, target: "_blank", rel: "noopener" }, "Войти в урок") : null)', ')')

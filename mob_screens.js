@@ -184,6 +184,7 @@ function MBSToday({ onAvatar }) {
   const wKey = n.child && n.child.wbHw && n.child.wbHw.words ? MXhwWKey(n.child.wbHw) : "", wHw = wKey && MXwWords(wKey).length ? n.child.wbHw : null;
   const wL = wHw ? MaoMat_READY[wKey] : null, wN = wHw ? MXwWords(wKey).length : 0, wK = wHw ? MXwKnown(wAll.data, n.child.id, wKey, (n.user && n.user.uid) || St()).size : 0;
   const cur = MBScur(n);
+  H.useEffect(() => { if (!wKey) return; const id = setTimeout(() => MXwLoad(wKey), 600); return () => clearTimeout(id); }, [wKey]); /* звук слов — заранее */
   const occ = sa(n.range(wk, st(wk, 6))).filter(live);
   const dayL = occ.filter((o) => o.date === sel && !(next && o.groupKey === next.groupKey && o.date === next.date));
   const dayW = (x) => x === t ? "Сегодня" : x === st(t, 1) ? "Завтра" : MX.WDL[MX.wd(x)] + ", " + MX.dl(x);
