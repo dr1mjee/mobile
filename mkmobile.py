@@ -1,12 +1,13 @@
 """Мобильный Maomao Class.
 
 Телефонные экраны (mob_screens.js) и их стили (mob.css) живут здесь, но вшиты и в сам кабинет
-(dr1mjee/class): у кабинета на телефоне и в узком окне вид 1 в 1 как у mobile.maomao-school.com.
+(dr1mjee/class). Лёгкая мобильная версия лежит в самом кабинете: class.maomao-school.com/m/ —
+туда телефон попадает сам. Адрес mobile.maomao-school.com только переводит на неё (15 дек 2026).
 
   python3 mkmobile.py sync  /путь/class                 — вшить свежие mob_screens.js и mob.css в кабинет
-  python3 mkmobile.py build /путь/class /путь/mobile    — собрать мобильную версию из кабинета
+  python3 mkmobile.py build /путь/class                 — собрать мобильную версию в class/m/
 
-Порядок после правок экранов: sync → проверить → build → запушить оба репозитория.
+Порядок после правок экранов: sync → проверить → build → запушить оба репозитория (исходники здесь, сборка в class).
 В кабинете стили обёрнуты в @media (max-width:1023px) (там же, где MXuseMob), в мобильной версии — без обёртки."""
 import sys, os, re, shutil, time, json, subprocess, tempfile
 here = os.path.dirname(os.path.abspath(__file__))
@@ -49,7 +50,7 @@ def strip_foreign(s):
     s = s.replace(dic, 'const MaoMat_DICT = JSON.parse(' + json.dumps(full, ensure_ascii=False).replace('</', '<\\/') + ');\n', 1)
     return s.replace(m.group(0), 'const MaoMat_ALL = [];', 1)
 
-def build(CL, MO):
+def build(CL):
     s = strip_foreign(read(os.path.join(CL, 'index.html')))
     def rep(a, b, n=1):
         nonlocal s
@@ -57,7 +58,6 @@ def build(CL, MO):
     # стили без обёртки: мобильная версия всегда телефонная (и в колонке 480 px на ПК)
     i, j = s.index(CSS_A), s.index(CSS_B)
     s = s[:i + len(CSS_A)] + '\n' + read(os.path.join(here, 'mob.css')) + '\n' + s[j:]
-    s = s.replace('"audio/', '"https://class.maomao-school.com/audio/')  # звук лежит в кабинете
     rep('function MXuseMob() {\n  const q = "(max-width: 1023px)";', 'function MXuseMob() {\n  return true;\n  const q = "(max-width: 1023px)";')
     rep('function MaoMat_isWide() {\n  return', 'function MaoMat_isWide() {\n  return false;\n  return')
     rep(', next.meetUrl ? H.createElement("a", { className: "mxm-bk", href: next.meetUrl, target: "_blank", rel: "noopener" }, "Войти в урок") : null)', ')')
@@ -65,19 +65,19 @@ def build(CL, MO):
     s = s.replace('"#D4E1E3"', '"#FFFFFF"').replace(':"#DDDDDD"', ':"#FFFFFF"')
     s = s.replace('<meta name="theme-color" content="#DDDDDD" />', '<meta name="theme-color" content="#FFFFFF" />')
     s = s.replace('html body .mxboot{background:linear-gradient(180deg,#D4E1E3 0%,#E3EBED 38%,#F1F3F5 100%)!important}', 'html body .mxboot{background:#FFFFFF!important}')
-    s = s.replace('<meta property="og:url" content="https://class.maomao-school.com/">', '<meta property="og:url" content="https://mobile.maomao-school.com/">')
-    s = s.replace('https://class.maomao-school.com/og.png', 'https://mobile.maomao-school.com/og.png')
+    s = s.replace('<meta property="og:url" content="https://class.maomao-school.com/">', '<meta property="og:url" content="https://class.maomao-school.com/m/">')
+    s = s.replace('https://class.maomao-school.com/og.png', 'https://class.maomao-school.com/m/og.png')
     s = s.replace('<meta property="og:description" content="Личный кабинет: расписание, уроки и оплата">', '<meta property="og:description" content="Приложение для телефона: расписание, уроки и оплата">')
-    os.makedirs(MO, exist_ok=True)
+    # пути — от корня кабинета: страница лежит в class/m/, а файлы (обложки, шрифт, звук, версия) общие
+    for a in ('covers/', 'logo.svg', 'logo-dark.svg', 'favicon', 'icon-', 'apple-touch-icon.png', 'version.txt', 'kaiti.woff2', *['audio/' + d + '/' for d in sorted(os.listdir(os.path.join(CL, 'audio')))]):  # «audio/webm» — тип записи, не путь
+        s = re.sub(r"""(["'(`])(?:\./)?""" + re.escape(a), lambda m: m.group(1) + '/' + a, s)
+    assert '"//' + 'covers' not in s
+    MO = os.path.join(CL, 'm'); os.makedirs(MO, exist_ok=True)
     open(os.path.join(MO, 'index.html'), 'w', encoding='utf-8').write(s)
-    for f in ['favicon.svg','favicon-32.png','favicon-48.png','favicon-96.png','icon-192.png','icon-512.png','apple-touch-icon.png','logo.svg','logo-dark.svg','kaiti.woff2','.nojekyll']:
-        shutil.copy(os.path.join(CL, f), os.path.join(MO, f))
     shutil.copy(os.path.join(here, 'og-mobile.png'), os.path.join(MO, 'og.png'))
-    shutil.copytree(os.path.join(CL, 'covers'), os.path.join(MO, 'covers'), dirs_exist_ok=True)
-    open(os.path.join(MO, 'version.txt'), 'w').write(str(int(time.time())))
     print('build ok', len(s))
 
 if __name__ == '__main__':
     if sys.argv[1] == 'sync': sync(sys.argv[2])
-    elif sys.argv[1] == 'build': build(sys.argv[2], sys.argv[3])
-    else: build(sys.argv[1], sys.argv[2])
+    elif sys.argv[1] == 'build': build(sys.argv[2])
+    else: build(sys.argv[1])
