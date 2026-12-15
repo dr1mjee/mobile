@@ -371,6 +371,4 @@ html:not(.zz):not(.zq):not(.zy) body .wbwrap .wb .wbslots{flex-wrap:wrap!importa
 html:not(.zz):not(.zq):not(.zy) body .wbwrap .wb .wbslots .wbslot{flex:0 0 auto!important;width:auto!important;min-width:min(calc((100vw - 114px)/4),84px)!important;max-width:none!important;padding:0 4px!important;box-sizing:border-box}
 html:not(.zz):not(.zq):not(.zy) body .wbwrap .wb .wbslots .wbtail{flex:0 0 auto!important;gap:4px!important}
 html:not(.zz):not(.zq):not(.zy) body .wbwrap .wb .wbslots .wbtail .pm{position:static!important;margin:0!important;width:14px}
-/* урок учебника: варианты по центру плашки, как в тетради */
-html:not(.zz):not(.zq):not(.zy) body .mm-layer:not(.mm-show) .mm-opts-inline .mm-opt:not(.mm-opt-tf){justify-content:center!important;text-align:center!important}
 </style>

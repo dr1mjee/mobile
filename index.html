@@ -9899,7 +9899,7 @@ function SmX({ groupKey: gk }) {
   const wbs = act.map((O) => [O, e.studentsById[O.studentId]]).filter(([O, X]) => X && X.wbHw && X.wbHw.g === gk);
   const homework = H.createElement("section", { className: "mxls-card sky" },
     H.createElement("h2", null, "Домашнее задание", !off && wbs.length ? H.createElement("button", { className: "btn wh sm", onClick: () => setDlg("wb") }, "Изменить") : null),
-    wbs.length ? H.createElement("div", { className: "mxls-rows" }, wbs.map(([O, X]) => H.createElement("div", { key: O.id, className: "sw" }, H.createElement("span", { className: "mxls-hwt" }, MXhwLines(X).map(([lb, v], i) => H.createElement("b", { key: i }, lb + ": " + v)), single ? null : H.createElement("small", null, X.name)))))
+    wbs.length ? H.createElement("div", { className: "mxls-rows" }, wbs.map(([O, X]) => H.createElement("div", { key: O.id, className: "sw" }, H.createElement("span", { className: "mxls-hwt" }, MXhwLines(X).map((v, i) => H.createElement("b", { key: i }, v)), single ? null : H.createElement("small", null, X.name)))))
       : H.createElement("div", { className: "sw" }, H.createElement("span", { className: "mute" }, "Не задано"), !off ? H.createElement("button", { className: "btn dark", onClick: () => setDlg("wb") }, "Задать") : null));
   const statusCard = off
     ? H.createElement("section", { className: "mxls-card peach" }, H.createElement("div", { className: "sw" },
@@ -9940,14 +9940,14 @@ function SmX({ groupKey: gk }) {
 /* Домашнее задание = урок тетради (Workbook). Урок подбирается сам по учебнику, можно выбрать другой. */
 /* одинаковые подписи: «Учебник 2» и «Тетрадь 2» (для чужих учебников — их название) */
 function MXbookTag(tb, kind) { if (!tb) return ""; const n = String(MaoMat_label(tb)).replace(/\D+/g, ""); return /^mm_hy/.test(tb.id || "") ? (kind === "w" ? "Тетрадь " : "Учебник ") + n : tb.title; }
-/* домашнее задание у преподавателя: отдельные плашки «Тетрадь — Тетрадь 2 · Урок 3» и «Слова — Учебник 2 · Урок 3» */
+/* домашнее задание у преподавателя — одно на всё: строки «Тетрадь 2 · Урок 3» и «Слова · Урок 4» под общим заголовком (15 дек) */
 function MXhwLines(S, list) {
   const h = S && S.wbHw; if (!h || !h.key) return [];
   const L = MaoMat_READY[h.key]; if (!L) return [];
   const id = h.key.split(":")[0], tb = MaoMat_tb(id), u = MXlblK(h.key), out = [];
-  if (h.wb !== false) out.push(["Тетрадь", MXbookTag(tb, "w") + " · " + u]);
+  if (h.wb !== false) out.push(MXbookTag(tb, "w") + " · " + u);
   const wk = MXhwWKey(h), WL = MaoMat_READY[wk];
-  if (h.words && MXwWords(wk).length) out.push(["Слова", MXbookTag(MaoMat_tb(wk.split(":")[0]), "b") + " · " + MXlblK(wk)]);
+  if (h.words && MXwWords(wk).length) out.push("Слова · " + MXlblK(wk));
   return out;
 }
 function MXlbl(tb, num) { const x = MaoMat_lessonName(tb, num); if (x.label !== "Повторение") return x.label; const r = /(\d+\s*[–-]\s*\d+)/.exec(String(x.ru || "")); return "Повторение" + (r ? " " + r[1].replace(/\s/g, "").replace("-", "–") : ""); }
@@ -10008,10 +10008,10 @@ function MXWBAssign({ students, groupKey, onClose }) {
 function MXLessonBook({ occ, n, onEdit, onHw }) {
   const B = occ.items[0], pos = B.pos && B.pos.book ? B.pos : null, tbk = pos ? MaoMat_tb(pos.book) : null, ln = pos && tbk ? MaoMat_lessonName(tbk, pos.num) : null;
   const S = n.studentsById[B.studentId] || {}, wk = S.wbHw && S.wbHw.g === occ.groupKey ? S.wbHw.key : null;
-  const row = (label, val, btn, fn) => H.createElement("div", { className: "sw" }, H.createElement("span", { style: { minWidth: 0, display: "flex", flexDirection: "column", gap: 2 } }, H.createElement("span", { className: "mute s13" }, label), H.createElement("span", { style: { whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" } }, val)), H.createElement("button", { className: "btn sm", style: { flexShrink: 0 }, onClick: fn }, btn));
+  const row = (label, val, btn, fn) => H.createElement("div", { className: "sw" }, H.createElement("span", { style: { minWidth: 0, display: "flex", flexDirection: "column", gap: 2 } }, H.createElement("span", { className: "mute s13" }, label), H.createElement("span", { style: { whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" } }, Array.isArray(val) ? val.map((v) => H.createElement("span", { key: v, style: { display: "block", lineHeight: 1.45, overflow: "hidden", textOverflow: "ellipsis" } }, v)) : val)), H.createElement("button", { className: "btn sm", style: { flexShrink: 0 }, onClick: fn }, btn));
   return H.createElement(H.Fragment, null,
     row("Урок по учебнику", ln ? MXbookTag(tbk, "b") + " · " + MXlbl(tbk, pos.num) : "Не выбран", ln ? "Изменить" : "Добавить", onEdit),
-    ...(wk && MXhwLines(S).length ? MXhwLines(S).map(([lb, v]) => H.createElement(H.Fragment, { key: lb }, row(lb, v, "Изменить", onHw))) : [row("Домашнее задание", "Не задано", "Добавить", onHw)]));
+    wk && MXhwLines(S).length ? row("Домашнее задание", MXhwLines(S), "Изменить", onHw) : row("Домашнее задание", "Не задано", "Добавить", onHw));
 }
 /* ссылка на урок (VooV): всегда на виду в карточке урока */
 function MXMeetRow({ occ, off }) {
@@ -12981,7 +12981,7 @@ div:has(>.mm-txk) .mm-txk{line-height:1}
 .theme-dark .mmx .mxls-card .btn.wh{background:#FFFFFF;color:#2A2A2A}
 .theme-dark .mmx .oldview:has(.mxls){color:#F5F5F5;--ink:#F5F5F5}.theme-dark .mmx .mxls-head h1{color:#F5F5F5}
 .theme-dark .mmx .mxls-card .btn.dark{background:#2A2A2A;color:#FFFFFF}.theme-dark .mmx .mxls .btn.red{color:#AF5767}
-</style><script>(function(){var B="1797309203";try{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(v&&v!==B&&sessionStorage.getItem("mmxv")!==v){sessionStorage.setItem("mmxv",v);location.reload()}})}catch(e){}})()</script><style id="mmx-1203">
+</style><script>(function(){var B="1797309608";try{fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(v&&v!==B&&sessionStorage.getItem("mmxv")!==v){sessionStorage.setItem("mmxv",v);location.reload()}})}catch(e){}})()</script><style id="mmx-1203">
 @media (min-width:0px){
 .mm-dlg{background:linear-gradient(165deg,#C8C8C8 0%,#DDDDDD 45%,#F1F3F5 100%)!important;border:0!important;border-radius:28px!important;box-shadow:0 30px 80px -30px rgba(26,26,26,.4)!important;max-width:460px!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .mm-dlg .mm-shd{padding:24px 24px 4px!important}
@@ -14692,8 +14692,6 @@ html:not(.zz):not(.zq):not(.zy) body .wbwrap .wb .wbslots{flex-wrap:wrap!importa
 html:not(.zz):not(.zq):not(.zy) body .wbwrap .wb .wbslots .wbslot{flex:0 0 auto!important;width:auto!important;min-width:min(calc((100vw - 114px)/4),84px)!important;max-width:none!important;padding:0 4px!important;box-sizing:border-box}
 html:not(.zz):not(.zq):not(.zy) body .wbwrap .wb .wbslots .wbtail{flex:0 0 auto!important;gap:4px!important}
 html:not(.zz):not(.zq):not(.zy) body .wbwrap .wb .wbslots .wbtail .pm{position:static!important;margin:0!important;width:14px}
-/* урок учебника: варианты по центру плашки, как в тетради */
-html:not(.zz):not(.zq):not(.zy) body .mm-layer:not(.mm-show) .mm-opts-inline .mm-opt:not(.mm-opt-tf){justify-content:center!important;text-align:center!important}
 </style>
 
 <!--MB-CSS:END--><style id="mm-1312c">
@@ -14912,7 +14910,7 @@ html body .mxrv{width:.88em!important;height:.88em!important;stroke-width:2.6;mi
 html:not(.zz):not(.zq):not(.zy) body .wbwrap .wb .wbopts{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important;width:auto!important;max-width:460px;margin-left:0!important;align-items:stretch!important}
 html:not(.zz):not(.zq):not(.zy) body .wbwrap .wb .wbopts.wbcol{grid-template-columns:minmax(0,1fr)!important}
 html:not(.zz):not(.zq):not(.zy) body .wbwrap .wb .wbopt{display:flex!important;align-items:center!important;justify-content:center!important;text-align:center!important;width:100%!important;min-width:0!important;max-width:none!important;min-height:46px!important;padding:8px 6px!important;line-height:1.25!important;box-sizing:border-box}
-html:not(.zz):not(.zq):not(.zy) body .wbwrap .wb .wbopts.wbcol .wbopt{padding:8px 16px!important}
+html:not(.zz):not(.zq):not(.zy) body .wbwrap .wb .wbopts.wbcol .wbopt{padding:8px 16px!important;justify-content:flex-start!important;text-align:left!important}
 html:not(.zz):not(.zq):not(.zy) body .wbwrap .wb .wbchip,html:not(.zz):not(.zq):not(.zy) body>.wbghost{display:inline-flex!important;align-items:center!important;justify-content:center!important;text-align:center!important;line-height:1!important;padding-top:0!important;padding-bottom:0!important;box-sizing:border-box}
 html:not(.zz):not(.zq):not(.zy) body .wbwrap .wb .wbslot{place-items:center!important;text-align:center!important;line-height:1!important}
 </style>
