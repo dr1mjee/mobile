@@ -102,9 +102,11 @@ const MB_PLUS = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" str
 const MB_BACK = () => H.createElement("svg", { width: 20, height: 20, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round" }, H.createElement("path", { d: "M15 5l-7 7 7 7" }));
 function MBTChat({ open }) {
   const n = Kt();
-  const [sel, setSel] = H.useState(null), [card, setCard] = H.useState(false), [add, setAdd] = H.useState(false);
+  const [ret] = H.useState(() => { const q = MX_RET; MX_RET = null; return q; }); /* вернулись из проверки */
+  const [sel, setSel] = H.useState(ret ? ret.id : null), [card, setCard] = H.useState(!!ret), [back, setBack] = H.useState(!!ret), [add, setAdd] = H.useState(false);
+  H.useLayoutEffect(() => { if (!ret) return; const m = document.querySelector(".mxm-main"); if (m) m.scrollTop = ret.y; window.scrollTo(0, ret.wy); }, []);
   const tones = {}; n.activeStudents.slice().sort((a, b) => a.name.localeCompare(b.name)).forEach((s2, i) => { tones[s2.id] = MB_AVC[i % MB_AVC.length]; });
-  if (sel && card) return H.createElement("div", { className: "mxm-card" }, H.createElement(MBHead, { onBack: () => setCard(false) }), H.createElement(MXStudent, { key: sel, id: sel, open, tab0: "lessons" }));
+  if (sel && card) return H.createElement("div", { className: "mxm-card" }, H.createElement(MBHead, { onBack: () => { setCard(false); setBack(false); } }), H.createElement(MXStudent, { key: sel, id: sel, open, tab0: back ? "hw" : "lessons" }));
   if (sel) {
     const s2 = n.studentsById[sel];
     if (!s2) { setSel(null); return null; }
