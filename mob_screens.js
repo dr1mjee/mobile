@@ -186,7 +186,7 @@ function MBSToday({ onAvatar }) {
   const wKey = n.child && n.child.wbHw && n.child.wbHw.words ? MXhwWKey(n.child.wbHw) : "", wHw = wKey && MXwWords(wKey).length ? n.child.wbHw : null;
   const wL = wHw ? MaoMat_READY[wKey] : null, wN = wHw ? MXwWords(wKey).length : 0, wK = wHw ? MXwKnown(wAll.data, n.child.id, wKey, (n.user && n.user.uid) || St()).size : 0;
   const cur = MBScur(n);
-  MXwHard = ((n.child && n.child.hardW) || []).filter((x) => x && x.h);
+  MXwHard = MXhardList((n.child && n.child.hardW) || []);
   const hK = MXwHard.length ? MXwKnown(wAll.data, n.child.id, "hard", (n.user && n.user.uid) || St()) : new Set(), hLeft = MXwHard.filter((x) => !hK.has(x.h)).length;
   const hL = { key: "hard", num: 0, titleRu: "Сложные слова", words: MXwHard };
   H.useEffect(() => { if (!wKey) return; const id = setTimeout(() => MXwLoad(wKey), 600); return () => clearTimeout(id); }, [wKey]); /* звук слов — заранее */
