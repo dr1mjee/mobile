@@ -186,6 +186,9 @@ function MBSToday({ onAvatar }) {
   const wKey = n.child && n.child.wbHw && n.child.wbHw.words ? MXhwWKey(n.child.wbHw) : "", wHw = wKey && MXwWords(wKey).length ? n.child.wbHw : null;
   const wL = wHw ? MaoMat_READY[wKey] : null, wN = wHw ? MXwWords(wKey).length : 0, wK = wHw ? MXwKnown(wAll.data, n.child.id, wKey, (n.user && n.user.uid) || St()).size : 0;
   const cur = MBScur(n);
+  MXwHard = ((n.child && n.child.hardW) || []).filter((x) => x && x.h);
+  const hK = MXwHard.length ? MXwKnown(wAll.data, n.child.id, "hard", (n.user && n.user.uid) || St()) : new Set(), hLeft = MXwHard.filter((x) => !hK.has(x.h)).length;
+  const hL = { key: "hard", num: 0, titleRu: "Сложные слова", words: MXwHard };
   H.useEffect(() => { if (!wKey) return; const id = setTimeout(() => MXwLoad(wKey), 600); return () => clearTimeout(id); }, [wKey]); /* звук слов — заранее */
   const occ = sa(n.range(wk, st(wk, 6))).filter(live);
   const dayL = occ.filter((o) => o.date === sel && !(next && o.groupKey === next.groupKey && o.date === next.date));
@@ -196,6 +199,7 @@ function MBSToday({ onAvatar }) {
   const study = [
     wbNow ? H.createElement(MBCard, { key: "hw", cls: "yel", label: "Тетрадь " + wbN + " · " + (wbNow.L.num ? "урок " + wbNow.L.num : "повторение"), value: wbNow.L.titleRu || "Выполнить задание", onClick: () => MBSopenWB(n, nav, wbNow), icon: "hw", right: H.createElement("span", { className: "mb-pill" }, "Задано") }) : null,
     wL ? H.createElement(MBCard, { key: "w", cls: "mint", label: "Слова · " + (wL.num ? "урок " + wL.num : "повторение"), value: "Выучено " + wK + " из " + wN, bar: wN ? wK / wN : 0, onClick: () => nav.push({ render: () => H.createElement(MXWordsPage, { n, L: wL, onBack: () => nav.pop() }) }), icon: "words", right: H.createElement("span", { className: "mb-pill" }, wK >= wN ? "Готово" : "Задано") }) : null,
+    hLeft ? H.createElement(MBCard, { key: "hard", cls: "pink", label: "Сложные слова", value: "Выучено " + (MXwHard.length - hLeft) + " из " + MXwHard.length, bar: (MXwHard.length - hLeft) / MXwHard.length, onClick: () => nav.push({ render: () => H.createElement(MXWordsPage, { n, L: hL, onBack: () => nav.pop() }) }), icon: "words", right: H.createElement("span", { className: "mb-pill" }, "Задано") }) : null,
     cur ? H.createElement(MBCard, { key: "tb", cls: "sky", label: "Учебник " + cur.num + " · " + (cur.L.label === "Повторение" ? "повторение" : cur.L.label.toLowerCase()), value: cur.L.ru || cur.L.label, onClick: () => cur.R ? MaoMat_openLesson(nav, cur.R, !0) : nav.setTab("materials"), icon: "book", right: H.createElement("span", { className: "mb-pill" }, "Сейчас") }) : null].filter(Boolean);
   return H.createElement(H.Fragment, null,
     H.createElement(MBHead, null),
