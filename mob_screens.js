@@ -105,7 +105,9 @@ function RCPcard({ d, extra, store, label }) {
 }
 /* главная ученика */
 function RCPhome({ n }) {
-  const t = yt(), d = RCPparse(n.child && n.child.recap);
+  const t = yt(), d = RCPparse(n.child && n.child.recap), dr = RCPparse(n.child && n.child.recapTest);
+  /* ученик «Тест» видит первый черновик сразу, без дат */
+  if (dr && dr.list && dr.list[0]) return H.createElement(RCPcard, { d: dr.list[0], extra: 0, store: "rcp:test" });
   if (!d || !d.t || !RCP_HZ[d.h[0]] || t < RCP_FROM || t > RCP_TO) return null;
   /* уроки после даты подсчёта добавляются сами */
   let extra = 0; try { if (d.l && d.a) extra = sa(n.range(st(d.a, 1), t < "2026-12-31" ? t : "2026-12-31")).filter((o) => ma(o) !== "moved" && ["done", "unmarked"].includes(MX.state(o))).length; } catch (e) {}
@@ -114,7 +116,7 @@ function RCPhome({ n }) {
 /* преподаватель: черновики лежат у ученика «Тест»; у остальных преподавателей блока нет */
 function RCPteacher({ n }) {
   const nav = vn(), list = (n.students || []), T = list.find((s) => s.recapTest), dr = T && RCPparse(T.recapTest);
-  const load = /itogi-load/.test(location.hash), ts = load && list.find((s) => s.name === "Тест");
+  const load = /itogi-load/.test(location.hash), ts = load && list.find((s) => /^тест$/i.test(String(s.name).trim()));
   if (load) return H.createElement(RCPload, { id: ts && ts.id });
   if (!dr || !dr.list) return null;
   return H.createElement("div", { className: "mb-cards" }, H.createElement(MBCard, { cls: "lav", label: "Новогодние итоги", value: "Посмотреть до показа", onClick: () => nav.push({ render: () => H.createElement(RCPlist, { dr: dr.list, test: T.id }) }), icon: "ok" }));
