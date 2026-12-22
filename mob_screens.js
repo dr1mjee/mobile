@@ -1,7 +1,8 @@
 /* ===== Новогодние итоги (22 дек 2026) =====
    Личное (имя, письмо, числа, планы) — только в базе: students.recap (видит ученик) и students.recapTest (черновики у ученика «Тест»).
    Нет поля — нет карточки, поэтому у других преподавателей и их учеников ничего не появляется. */
-const RCP_FROM = "2026-12-30", RCP_TO = "2027-01-10";
+/* начало показа — только кнопка «Опубликовать» у преподавателя; после RCP_TO карточка исчезает сама */
+const RCP_TO = "2027-01-10";
 const RCP_POOL = ["你好 没关系 早上 有名 姐姐 听写 容易 睡懒觉 好吃 毛病 继续 口语 参加 亲戚 报告 节目 母亲 搬家 人们 服务员 篮球 进去 钉子 延伸 不要 转眼 美术 周到 启发 似乎 新闻 能力 推销员 外语 从前 结论 商场 适应 母语 代表 相当 大胆", "你好 留学生 认识 杂志 对不起 那儿 不用 文学 卫生间 上课 讲座 下午 后边 听说 分钟 号码 小姐 爸爸 孩子 不太 比较 游泳 听写 自己 咱们 中心 毛衣 昨天 准备 比如 好好儿 出去 跳舞 客气 路上 好吃 面食 速冻 有意思 点钟 无聊 医生", "上午 不客气 今天 出租车 医生 后面 天气 学习 小姐 我们 明天 杯子 没关系 爸爸 电视 老师 说话 饭馆 为什么 眼睛 跑步 知道 报纸 房间 颜色 快乐 开始 准备 意思 羊肉 打篮球 经常 机场 告诉 第一 上班 鸡蛋 唱歌 可能 弟弟 路口 玩儿", "你好 谢谢 什么 介绍 高兴 词典 音乐 图书馆 学校 这儿 宿舍 右边 专业 研究生 东边 欢迎 教室 大学 大部分 五十 开始 你们 先生 外国 学习 男朋友 本子 东西 好看 哪些 家里 妈妈 弟弟 奶奶 小学生 学院 有名 今天 后天 星期 去年 新年", "你好 谢谢 名字 认识 词典 朋友 对不起 没关系 宿舍 不用谢 关系 东边 玩儿 旁边 上课 五十 现在 下午 钥匙 今天 电影 周末 校园 电话 啤酒 小姐 爷爷 哥哥 孩子 你们 再见 国外 男朋友 书包 好看 家人 小学 中学生 男生 前天 星期日 新年", "你好 不客气 同学 高兴 就是 请问 学校 教学 左边 专业 现代 时候 教室 早上 我们 开始 上午 没问题 今天 电影 周末 校园 电话 啤酒 这些 奶奶 姐姐 弟弟 他们 外国 外语 网友 东西 哪些 没有 中学 非常 后天 星期天 明年 放假 中午", "你好 什么 同屋 请问 这儿 右边 现代 卫生间 大部分 开始 可是 时间 不过 多少 一共 爸爸 弟弟 晴天 零下 星期三 对面 咱们 中心 好看 别的 蛋糕 主意 国家 网友 毛毛 小学生 女生 今年 小时 吃饭 工作 读书 网上 好听 那里 中间 鸡蛋", "你们 杯子 前天 上学 休息 别的 车上 回到 介绍 最近 常用 重点 计算机 路边 出发 院子 所以 青年 坏处 认为 分开 计划 老是 家长 科学 要是 停止 不安 衬衫 图画 老板 压力 过程 接待 读者 小桥 据说 状态 上升 生存 形式 保护"];
 const RCP_LOGO = '<path d="M0,681 L233,680 L572,57 L642,200 L380,681 L613,681 L690,539 L761,681 L993,681 L1363,0 L1131,0 L791,624 L721,481 L982,0 L750,0 L673,142 L602,0 L370,0Z"/>';
 const RCPlogo = (c) => '<svg class="' + c + '" viewBox="0 0 1363 681" fill="currentColor" aria-hidden="true">' + RCP_LOGO + "</svg>";
@@ -101,14 +102,19 @@ function RCPcard({ d, extra, store, label }) {
     H.createElement("button", { className: "rcp-card", onClick: () => setOn(true) }, H.createElement("small", null, label || "Новый год"), H.createElement("strong", null, d.y ? "Ваши итоги" : "Твои итоги", H.createElement("br"), "2026"), H.createElement("span", { dangerouslySetInnerHTML: { __html: RCPlogo("lg") } })),
     on ? H.createElement(RCPshow, { d, extra, store, onClose: () => setOn(false) }) : null);
 }
+/* проведённые уроки после даты подсчёта; id — у преподавателя, чтобы взять уроки одного ученика */
+function RCPextra(n, d, id) {
+  const t = yt(), to = t < "2026-12-31" ? t : "2026-12-31";
+  try { if (!d.l || !d.a || to <= d.a) return 0; return sa(n.range(st(d.a, 1), to).filter((o) => !id || o.studentId === id)).filter((o) => ma(o) !== "moved" && ["done", "unmarked"].includes(MX.state(o))).length; } catch (e) { return 0; }
+}
 /* главная ученика */
 function RCPhome({ n }) {
   const t = yt(), d = RCPparse(n.child && n.child.recap), dr = RCPparse(n.child && n.child.recapTest);
   /* ученик «Тест» видит первый черновик сразу, без дат */
   if (dr && dr.list && dr.list[0]) return H.createElement(RCPcard, { d: dr.list[0], extra: 0, store: "rcp:test" });
-  if (!d || !d.t || t < RCP_FROM || t > RCP_TO) return null;
+  if (!d || !d.t || t > RCP_TO) return null;
   /* уроки после даты подсчёта добавляются сами */
-  let extra = 0; try { if (d.l && d.a) extra = sa(n.range(st(d.a, 1), t < "2026-12-31" ? t : "2026-12-31")).filter((o) => ma(o) !== "moved" && ["done", "unmarked"].includes(MX.state(o))).length; } catch (e) {}
+  const extra = RCPextra(n, d);
   return H.createElement(RCPcard, { d, extra, store: "rcp:" + n.child.id });
 }
 /* преподаватель: черновики лежат у ученика «Тест»; у остальных преподавателей блока нет */
@@ -127,13 +133,15 @@ function RCPload({ id, ts }) {
 function RCPlist({ dr, test }) {
   const n = Kt(), nav = vn(), [on, setOn] = H.useState(null), [ask, setAsk] = H.useState(false), [busy, setBusy] = H.useState(false);
   const pair = dr.map((d) => { const f = (n.students || []).filter((s) => !s.archived && s.id !== test && s.name === d.n); return { d, s: f.length === 1 ? f[0] : null }; });
-  const given = pair.filter((p) => p.s && p.s.recap).length, CL = ["lav", "mint", "sky", "peach", "pink", "yel"];
-  const give = async () => { if (busy) return; if (!ask) { setAsk(true); return; } setBusy(true); try { for (const p of pair) if (p.s) await ap(p.s.id, { recap: given ? null : JSON.stringify(p.d) }); tt(given ? "Итоги убраны" : "Готово"); } catch (e) { tt("Не получилось сохранить"); } setBusy(false); setAsk(false); };
-  return H.createElement(H.Fragment, null, H.createElement(MBHead, { onBack: () => nav.pop() }), H.createElement(MBTitle, { t: "Итоги года", sub: given ? "Ученики увидят 30 декабря" : "Пока видите только вы" }),
-    H.createElement("div", { className: "mb-cards" }, pair.map((p, i) => H.createElement(MBCard, { key: p.d.n, cls: CL[i % 6], label: p.s ? "Итоги 2026" : "Ученик не найден", value: p.d.n, onClick: () => setOn(p.d) }))),
-    H.createElement("div", { className: "mb-cards" }, H.createElement(MBCard, { cls: given ? "peach" : "mint", label: given ? "Выдано: " + given : "Когда всё проверено", value: busy ? "Сохраняем" : ask ? "Нажмите ещё раз" : given ? "Убрать у учеников" : "Выдать ученикам", onClick: give })),
+  const all = pair.filter((p) => p.s), left = all.filter((p) => !p.s.recap), given = all.length - left.length, off = all.length > 0 && !left.length, CL = ["lav", "mint", "sky", "peach", "pink", "yel"];
+  H.useEffect(() => { if (!ask) return; const id = setTimeout(() => setAsk(false), 5000); return () => clearTimeout(id); }, [ask]);
+  /* публикуем только тех, у кого ещё нет: если связь оборвалась, кнопка доделает остальных */
+  const give = async () => { if (busy || !all.length) return; if (!ask) { setAsk(true); return; } setBusy(true); try { for (const p of off ? all : left) await ap(p.s.id, { recap: off ? null : JSON.stringify(p.d) }); tt(off ? "Итоги убраны" : "Итоги опубликованы"); } catch (e) { tt("Не получилось, нажмите ещё раз"); } setBusy(false); setAsk(false); };
+  return H.createElement(H.Fragment, null, H.createElement(MBHead, { onBack: () => nav.pop() }), H.createElement(MBTitle, { t: "Итоги года", sub: off ? "Ученики уже видят итоги" : given ? "Опубликовано у " + given + " из " + all.length : "Пока видите только вы" }),
+    H.createElement("div", { className: "mb-cards" }, pair.map((p, i) => H.createElement(MBCard, { key: p.d.n, cls: CL[i % 6], label: p.s ? "Итоги 2026" : "Ученик не найден", value: p.d.n, onClick: () => setOn(p) }))),
+    H.createElement("div", { className: "mb-cards" }, H.createElement(MBCard, { cls: off ? "peach" : "mint", label: ask ? (off ? "Итоги исчезнут у учеников" : "Ученики увидят сразу") : off ? "Опубликовано" : "Когда всё проверено", value: busy ? "Сохраняем" : ask ? "Нажмите ещё раз" : off ? "Убрать у учеников" : given ? "Опубликовать остальным" : "Опубликовать", onClick: give })),
     H.createElement("div", { style: { height: 110 } }),
-    on ? H.createElement(RCPshow, { d: on, extra: 0, store: "rcp:test:" + on.n, onClose: () => setOn(null) }) : null);
+    on ? H.createElement(RCPshow, { d: on.d, extra: on.s ? RCPextra(n, on.d, on.s.id) : 0, store: "rcp:test:" + on.d.n, onClose: () => setOn(null) }) : null);
 }
 /* ===== /Новогодние итоги ===== */
 /* ===== Мобильный Maomao Class: экраны по мокапу mob3 (8 дек 2026) ===== */
